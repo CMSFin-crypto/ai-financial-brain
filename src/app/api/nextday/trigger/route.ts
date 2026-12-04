@@ -1,0 +1,125 @@
+/**
+ * API route: trigger + statusi i workflow-it "nextday-predictions" në GitHub Actions.
+ *
+ * POST /api/nextday/trigger  → nis ekzekutimin (workflow_dispatch)
+ * GET  /api/nextday/trigger  → statusi i ekzekutimit më të fundit (për polling)
+ *
+ * Kërkon variablin e ambientit GITHUB_TOKEN (fine-grained PAT me "Actions: Read and write")
+ * të konfiguruar te Vercel → Settings → Environment Variables. Token-i NUK dërgohet kurrë te klienti.
+ */
+
+export const dynamic = "force-dynamic";
+
+const REPO = process.env.NEXTDAY_GITHUB_REPO || "CMSFin-crypto/ai-financial-brain";
+const WF_FILE = "nextday.yml";
+
+type Run = {
+  id: number;
+  status: string;
+  conclusion: string | null;
+  html_url: string;
+  created_at: string;
+  updated_at: string;
+};
+
+const ghHeaders = (): HeadersInit => {
+  const token = process.env.GITHUB_TOKEN;
+  const h: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+  };
+  if (token) h.Authorization = `Bearer ${token}`;
+  return h;
+};
+
+async function getLatestRun(): Promise<Run | null> {
+  const res = await fetch(
+    `https://api.github.com/repos/${REPO}/actions/workflows/${WF_FILE}/runs?per_page=1`,
+    { headers: ghHeaders(), cache: "no-store" },
+  );
+  if (!res.ok) return null;
+  const data = (await res.json()) as { workflow_runs?: Run[] };
+  return data.workflow_runs?.[0] ?? null;
+}
+
+export async function GET() {
+  try {
+    const run = await getLatestRun();
+    if (!run) {
+      return Response.json({ run: null, has_token: Boolean(process.env.GITHUB_TOKEN) });
+    }
+    return Response.json({
+      run: {
+        id: run.id,
+        status: run.status,
+        conclusion: run.conclusion,
+        html_url: run.html_url,
+        created_at: run.created_at,
+        updated_at: run.updated_at,
+      },
+      has_token: Boolean(process.env.GITHUB_TOKEN),
+    });
+  } catch {
+    return Response.json({ run: null, has_token: Boolean(process.env.GITHUB_TOKEN) });
+  }
+}
+
+const IN_FLIGHT = new Set(["in_progress", "queued", "waiting", "pending"]);
+const MIN_BETWEEN_RUNS_MS = 15 * 60 * 1000; // min 15 minuta mes ekzekutimeve
+
+export async function POST() {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) {
+    return Response.json(
+      {
+        error:
+          "GITHUB_TOKEN s'është konfiguruar te Vercel Environment Variables. Shtoje (token fine-grained me lejen 'Actions: Read and write') dhe ri-deploy.",
+      },
+      { status: 500 },
+    );
+  }
+
+  try {
+    // 1) Mos lejo dy ekzekutime njëkohëse / të tepërta
+    const latest = await getLatestRun();
+    if (latest && IN_FLIGHT.includes(latest.status)) {
+      return Response.json(
+        { error: "Ekzekutimi është duke u kryer tashmë. Prit pak minuta.", run_url: latest.html_url },
+        { status: 409 },
+      );
+    }
+    if (latest && Date.now() - new Date(latest.created_at).getTime() < MIN_BETWEEN_RUNS_MS) {
+      return Response.json(
+        { error: "Parashikimet u llogaritën së fundmi (para <15 min). Provo pak më vonë.", run_url: latest.html_url },
+        { status: 429 },
+      );
+    }
+
+    // 2) Nis workflow-in
+    const res = await fetch(
+      `https://api.github.com/repos/${REPO}/actions/workflows/${WF_FILE}/dispatches`,
+      {
+        method: "POST",
+        headers: { ...ghHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({ ref: "main" }),
+      },
+    );
+    if (res.status === 204) {
+      return Response.json({ ok: true });
+    }
+    if (res.status === 403) {
+      return Response.json(
+        {
+          error:
+            "Token-i s'ka lejen 'Actions: Read and write'. Përditëso lejet e token-it te GitHub dhe riprovo.",
+        },
+        { status: 403 },
+      );
+    }
+    return Response.json(
+      { error: `GitHub API ktheu statusin ${res.status}. Provo përsëri më vonë.` },
+      { status: 502 },
+    );
+  } catch {
+    return Response.json({ error: "Lidhja me GitHub dështoi. Provo përsëri." }, { status: 502 });
+  }
+}
