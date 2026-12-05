@@ -8,6 +8,8 @@
  * të konfiguruar te Vercel → Settings → Environment Variables. Token-i NUK dërgohet kurrë te klienti.
  */
 
+import https from "node:https";
+
 export const dynamic = "force-dynamic";
 
 const REPO = process.env.NEXTDAY_GITHUB_REPO || "CMSFin-crypto/ai-financial-brain";
@@ -22,7 +24,7 @@ type Run = {
   updated_at: string;
 };
 
-const ghHeaders = (): HeadersInit => {
+const ghHeaders = (): Record<string, string> => {
   // .trim() mbron nga hapësirat / rreshtat e ri që mund të futen te Vercel Environment Variables
   const token = (process.env.GITHUB_TOKEN || "").trim();
   const h: Record<string, string> = {
@@ -31,6 +33,30 @@ const ghHeaders = (): HeadersInit => {
   if (token) h.Authorization = `Bearer ${token}`;
   return h;
 };
+
+// Nisja e workflow-it (POST) bëhet përmes node:https, sepse fetch-POST me body
+// në ambientin e Vercel dështon me përjashtim para se kërkesa të niset fare.
+function ghDispatch(body: string): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      `https://api.github.com/repos/${REPO}/actions/workflows/${WF_FILE}/dispatches`,
+      {
+        method: "POST",
+        headers: {
+          ...ghHeaders(),
+          "Content-Type": "application/json",
+          "Content-Length": Buffer.byteLength(body),
+        },
+      },
+      (res) => {
+        res.resume();
+        resolve(res.statusCode ?? 0);
+      },
+    );
+    req.on("error", reject);
+    req.end(body);
+  });
+}
 
 async function getLatestRun(): Promise<Run | null> {
   const res = await fetch(
@@ -46,7 +72,7 @@ export async function GET() {
   try {
     const run = await getLatestRun();
     if (!run) {
-      return Response.json({ run: null, has_token: Boolean(process.env.GITHUB_TOKEN) });
+      return Response.json({ run: null, has_token: Boolean((process.env.GITHUB_TOKEN || "").trim()) });
     }
     return Response.json({
       run: {
@@ -82,7 +108,7 @@ export async function POST() {
   try {
     // 1) Mos lejo dy ekzekutime njëkohëse / të tepërta
     const latest = await getLatestRun();
-    if (latest && IN_FLIGHT.includes(latest.status)) {
+    if (latest && IN_FLIGHT.has(latest.status)) {
       return Response.json(
         { error: "Ekzekutimi është duke u kryer tashmë. Prit pak minuta.", run_url: latest.html_url },
         { status: 409 },
@@ -96,18 +122,11 @@ export async function POST() {
     }
 
     // 2) Nis workflow-in
-    const res = await fetch(
-      `https://api.github.com/repos/${REPO}/actions/workflows/${WF_FILE}/dispatches`,
-      {
-        method: "POST",
-        headers: { ...ghHeaders(), "Content-Type": "application/json" },
-        body: JSON.stringify({ ref: "main" }),
-      },
-    );
-    if (res.status === 204) {
+    const status = await ghDispatch(JSON.stringify({ ref: "main" }));
+    if (status === 204) {
       return Response.json({ ok: true });
     }
-    if (res.status === 401) {
+    if (status === 401) {
       return Response.json(
         {
           error:
@@ -116,7 +135,7 @@ export async function POST() {
         { status: 401 },
       );
     }
-    if (res.status === 403) {
+    if (status === 403) {
       return Response.json(
         {
           error:
@@ -126,10 +145,15 @@ export async function POST() {
       );
     }
     return Response.json(
-      { error: `GitHub API ktheu statusin ${res.status}. Provo përsëri më vonë.` },
+      { error: `GitHub API ktheu statusin ${status}. Provo përsëri më vonë.` },
       { status: 502 },
     );
-  } catch {
-    return Response.json({ error: "Lidhja me GitHub dështoi. Provo përsëri." }, { status: 502 });
+  } catch (e) {
+    const raw = e instanceof Error ? e.message : String(e);
+    const detail = token ? raw.replaceAll(token, "[redacted]") : raw;
+    return Response.json(
+      { error: `Lidhja me GitHub dështoi (${detail}). Provo përsëri.` },
+      { status: 502 },
+    );
   }
 }
