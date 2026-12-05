@@ -1,5 +1,6 @@
 yfinance
 lightgbm
+scikit-learn
 pandas
 numpy
 fastapi

@@ -23,7 +23,8 @@ type Run = {
 };
 
 const ghHeaders = (): HeadersInit => {
-  const token = process.env.GITHUB_TOKEN;
+  // .trim() mbron nga hapësirat / rreshtat e ri që mund të futen te Vercel Environment Variables
+  const token = (process.env.GITHUB_TOKEN || "").trim();
   const h: Record<string, string> = {
     Accept: "application/vnd.github+json",
   };
@@ -56,10 +57,10 @@ export async function GET() {
         created_at: run.created_at,
         updated_at: run.updated_at,
       },
-      has_token: Boolean(process.env.GITHUB_TOKEN),
+      has_token: Boolean((process.env.GITHUB_TOKEN || "").trim()),
     });
   } catch {
-    return Response.json({ run: null, has_token: Boolean(process.env.GITHUB_TOKEN) });
+    return Response.json({ run: null, has_token: Boolean((process.env.GITHUB_TOKEN || "").trim()) });
   }
 }
 
@@ -67,7 +68,7 @@ const IN_FLIGHT = new Set(["in_progress", "queued", "waiting", "pending"]);
 const MIN_BETWEEN_RUNS_MS = 15 * 60 * 1000; // min 15 minuta mes ekzekutimeve
 
 export async function POST() {
-  const token = process.env.GITHUB_TOKEN;
+  const token = (process.env.GITHUB_TOKEN || "").trim();
   if (!token) {
     return Response.json(
       {
@@ -105,6 +106,15 @@ export async function POST() {
     );
     if (res.status === 204) {
       return Response.json({ ok: true });
+    }
+    if (res.status === 401) {
+      return Response.json(
+        {
+          error:
+            "Token-i i GitHub-it nuk pranohet (401). Kontrollo që vlera e GITHUB_TOKEN te Vercel është e plotë dhe e pavaduar, pastaj ri-deploy.",
+        },
+        { status: 401 },
+      );
     }
     if (res.status === 403) {
       return Response.json(
