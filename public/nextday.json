@@ -1,13 +1,13 @@
 {
   "as_of": "2026-12-24",
-  "generated_at": 1798248496,
+  "generated_at": 1798293426,
   "target": "next-day return >= 3%",
   "top_k": 5,
   "predictions": [
     {
       "rank": 1,
       "ticker": "SNDK",
-      "probability": 0.195,
+      "probability": 0.1917,
       "today_return": 0.0017,
       "volume_rel": 0.47,
       "rsi": 36.4,
@@ -16,7 +16,7 @@
     {
       "rank": 2,
       "ticker": "ALT",
-      "probability": 0.1653,
+      "probability": 0.1598,
       "today_return": -0.007,
       "volume_rel": 0.42,
       "rsi": 34.2,
@@ -24,26 +24,26 @@
     },
     {
       "rank": 3,
-      "ticker": "WDC",
-      "probability": 0.1352,
-      "today_return": -0.0079,
-      "volume_rel": 0.43,
-      "rsi": 61.9,
-      "is_top_pick": true
-    },
-    {
-      "rank": 4,
       "ticker": "BE",
-      "probability": 0.1335,
+      "probability": 0.1336,
       "today_return": -0.0234,
       "volume_rel": 0.33,
       "rsi": 48.6,
       "is_top_pick": true
     },
     {
+      "rank": 4,
+      "ticker": "WDC",
+      "probability": 0.1205,
+      "today_return": -0.0079,
+      "volume_rel": 0.43,
+      "rsi": 61.9,
+      "is_top_pick": true
+    },
+    {
       "rank": 5,
       "ticker": "MRNA",
-      "probability": 0.1221,
+      "probability": 0.1185,
       "today_return": -0.005,
       "volume_rel": 0.39,
       "rsi": 48.5,
@@ -51,53 +51,53 @@
     },
     {
       "rank": 6,
-      "ticker": "MU",
-      "probability": 0.121,
-      "today_return": -0.0141,
-      "volume_rel": 0.41,
-      "rsi": 53.7,
-      "is_top_pick": false
-    },
-    {
-      "rank": 7,
       "ticker": "LRCX",
-      "probability": 0.115,
+      "probability": 0.1167,
       "today_return": -0.0123,
       "volume_rel": 0.31,
       "rsi": 40.4,
       "is_top_pick": false
     },
     {
+      "rank": 7,
+      "ticker": "MU",
+      "probability": 0.1089,
+      "today_return": -0.0141,
+      "volume_rel": 0.41,
+      "rsi": 53.7,
+      "is_top_pick": false
+    },
+    {
       "rank": 8,
-      "ticker": "STX",
-      "probability": 0.1114,
-      "today_return": -0.0084,
-      "volume_rel": 0.39,
-      "rsi": 59.3,
-      "is_top_pick": false
-    },
-    {
-      "rank": 9,
-      "ticker": "NVDA",
-      "probability": 0.1072,
-      "today_return": 0.0072,
-      "volume_rel": 0.44,
-      "rsi": 52.3,
-      "is_top_pick": false
-    },
-    {
-      "rank": 10,
       "ticker": "VRT",
-      "probability": 0.1045,
+      "probability": 0.1068,
       "today_return": -0.0076,
       "volume_rel": 0.26,
       "rsi": 46.8,
       "is_top_pick": false
     },
     {
+      "rank": 9,
+      "ticker": "STX",
+      "probability": 0.1067,
+      "today_return": -0.0084,
+      "volume_rel": 0.39,
+      "rsi": 59.3,
+      "is_top_pick": false
+    },
+    {
+      "rank": 10,
+      "ticker": "NVDA",
+      "probability": 0.1004,
+      "today_return": 0.0072,
+      "volume_rel": 0.44,
+      "rsi": 52.3,
+      "is_top_pick": false
+    },
+    {
       "rank": 11,
       "ticker": "AMD",
-      "probability": 0.1044,
+      "probability": 0.0975,
       "today_return": -0.0134,
       "volume_rel": 0.37,
       "rsi": 55.6,
@@ -106,7 +106,7 @@
     {
       "rank": 12,
       "ticker": "AXON",
-      "probability": 0.0994,
+      "probability": 0.0908,
       "today_return": 0.0392,
       "volume_rel": 0.53,
       "rsi": 71.4,
@@ -115,7 +115,7 @@
     {
       "rank": 13,
       "ticker": "MRVL",
-      "probability": 0.0917,
+      "probability": 0.0823,
       "today_return": -0.0241,
       "volume_rel": 0.29,
       "rsi": 55.6,
@@ -124,7 +124,7 @@
     {
       "rank": 14,
       "ticker": "GLW",
-      "probability": 0.0731,
+      "probability": 0.076,
       "today_return": -0.0182,
       "volume_rel": 0.33,
       "rsi": 42.9,
@@ -132,26 +132,26 @@
     },
     {
       "rank": 15,
+      "ticker": "EXPE",
+      "probability": 0.0628,
+      "today_return": 0.012,
+      "volume_rel": 0.22,
+      "rsi": 36.0,
+      "is_top_pick": false
+    },
+    {
+      "rank": 16,
       "ticker": "TSLA",
-      "probability": 0.061,
+      "probability": 0.0596,
       "today_return": -0.0013,
       "volume_rel": 0.41,
       "rsi": 42.8,
       "is_top_pick": false
     },
     {
-      "rank": 16,
-      "ticker": "AVGO",
-      "probability": 0.0591,
-      "today_return": -0.0032,
-      "volume_rel": 0.29,
-      "rsi": 82.6,
-      "is_top_pick": false
-    },
-    {
       "rank": 17,
       "ticker": "PLTR",
-      "probability": 0.0575,
+      "probability": 0.0514,
       "today_return": 0.0016,
       "volume_rel": 0.4,
       "rsi": 75.8,
@@ -159,17 +159,17 @@
     },
     {
       "rank": 18,
-      "ticker": "EXPE",
-      "probability": 0.0569,
-      "today_return": 0.012,
-      "volume_rel": 0.22,
-      "rsi": 36.0,
+      "ticker": "AVGO",
+      "probability": 0.0513,
+      "today_return": -0.0032,
+      "volume_rel": 0.29,
+      "rsi": 82.6,
       "is_top_pick": false
     },
     {
       "rank": 19,
       "ticker": "ASML",
-      "probability": 0.053,
+      "probability": 0.0474,
       "today_return": -0.015,
       "volume_rel": 0.41,
       "rsi": 52.2,
@@ -178,7 +178,7 @@
     {
       "rank": 20,
       "ticker": "TSM",
-      "probability": 0.0451,
+      "probability": 0.0465,
       "today_return": -0.005,
       "volume_rel": 0.31,
       "rsi": 46.2,
@@ -186,44 +186,44 @@
     },
     {
       "rank": 21,
-      "ticker": "MSFT",
-      "probability": 0.0366,
-      "today_return": 0.014,
-      "volume_rel": 0.27,
-      "rsi": 56.6,
-      "is_top_pick": false
-    },
-    {
-      "rank": 22,
       "ticker": "CAT",
-      "probability": 0.0337,
+      "probability": 0.0347,
       "today_return": 0.0041,
       "volume_rel": 0.26,
       "rsi": 50.7,
       "is_top_pick": false
     },
     {
-      "rank": 23,
-      "ticker": "GOOGL",
-      "probability": 0.0306,
-      "today_return": 0.0121,
-      "volume_rel": 0.39,
-      "rsi": 56.5,
+      "rank": 22,
+      "ticker": "MSFT",
+      "probability": 0.0327,
+      "today_return": 0.014,
+      "volume_rel": 0.27,
+      "rsi": 56.6,
       "is_top_pick": false
     },
     {
-      "rank": 24,
+      "rank": 23,
       "ticker": "UNH",
-      "probability": 0.0274,
+      "probability": 0.0297,
       "today_return": 0.0117,
       "volume_rel": 0.35,
       "rsi": 41.2,
       "is_top_pick": false
     },
     {
+      "rank": 24,
+      "ticker": "GOOGL",
+      "probability": 0.0271,
+      "today_return": 0.0121,
+      "volume_rel": 0.39,
+      "rsi": 56.5,
+      "is_top_pick": false
+    },
+    {
       "rank": 25,
       "ticker": "AMZN",
-      "probability": 0.02,
+      "probability": 0.019,
       "today_return": 0.0035,
       "volume_rel": 0.35,
       "rsi": 72.0,
@@ -232,7 +232,7 @@
     {
       "rank": 26,
       "ticker": "WMT",
-      "probability": 0.0196,
+      "probability": 0.0189,
       "today_return": 0.011,
       "volume_rel": 0.61,
       "rsi": 43.5,
@@ -241,7 +241,7 @@
     {
       "rank": 27,
       "ticker": "XOM",
-      "probability": 0.0166,
+      "probability": 0.0177,
       "today_return": 0.0062,
       "volume_rel": 0.35,
       "rsi": 46.6,
@@ -250,7 +250,7 @@
     {
       "rank": 28,
       "ticker": "JPM",
-      "probability": 0.013,
+      "probability": 0.0136,
       "today_return": 0.0081,
       "volume_rel": 0.25,
       "rsi": 43.8,
