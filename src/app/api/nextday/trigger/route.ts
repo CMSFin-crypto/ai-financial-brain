@@ -36,7 +36,7 @@ const ghHeaders = (): Record<string, string> => {
 
 // Nisja e workflow-it (POST) bëhet përmes node:https, sepse fetch-POST me body
 // në ambientin e Vercel dështon me përjashtim para se kërkesa të niset fare.
-function ghDispatch(body: string): Promise<number> {
+function ghDispatch(body: string): Promise<{ status: number; body: string }> {
   return new Promise((resolve, reject) => {
     const req = https.request(
       `https://api.github.com/repos/${REPO}/actions/workflows/${WF_FILE}/dispatches`,
@@ -49,13 +49,29 @@ function ghDispatch(body: string): Promise<number> {
         },
       },
       (res) => {
-        res.resume();
-        resolve(res.statusCode ?? 0);
+        let raw = "";
+        res.on("data", (c: Buffer | string) => (raw += c.toString()));
+        res.on("end", () => resolve({ status: res.statusCode ?? 0, body: raw }));
       },
     );
     req.on("error", reject);
     req.end(body);
   });
+}
+
+// Nxjerr "message" nga përgjigja e GitHub API (p.sh. arsyet reale të 403/401/404)
+// dhe e fsheh token-in nëse ai shfaqet aksidentalisht në tekst.
+function ghErrorMessage(raw: string, token: string): string {
+  let msg = "";
+  try {
+    const parsed = JSON.parse(raw) as { message?: unknown };
+    if (typeof parsed?.message === "string") msg = parsed.message;
+  } catch {
+    // përgjigje jo-JSON: përdor një fragment të textit të padhënë
+    msg = raw.slice(0, 200);
+  }
+  if (!msg.trim()) msg = "(pa detaje nga GitHub)";
+  return token ? msg.replaceAll(token, "[redacted]") : msg;
 }
 
 async function getLatestRun(): Promise<Run | null> {
@@ -122,15 +138,15 @@ export async function POST() {
     }
 
     // 2) Nis workflow-in
-    const status = await ghDispatch(JSON.stringify({ ref: "main" }));
+    const { status, body } = await ghDispatch(JSON.stringify({ ref: "main" }));
+    const ghDetail = ghErrorMessage(body, token);
     if (status === 204) {
       return Response.json({ ok: true });
     }
     if (status === 401) {
       return Response.json(
         {
-          error:
-            "Token-i i GitHub-it nuk pranohet (401). Kontrollo që vlera e GITHUB_TOKEN te Vercel është e plotë dhe e pavaduar, pastaj ri-deploy.",
+          error: `Token-i i GitHub-it nuk pranohet (401). Kontrollo që vlera e GITHUB_TOKEN te Vercel është e plotë dhe e pavaduar, pastaj ri-deploy. GitHub: ${ghDetail}`,
         },
         { status: 401 },
       );
@@ -138,14 +154,13 @@ export async function POST() {
     if (status === 403) {
       return Response.json(
         {
-          error:
-            "Token-i s'ka lejen 'Actions: Read and write'. Përditëso lejet e token-it te GitHub dhe riprovo.",
+          error: `Token-i s'ka lejen 'Actions: Read and write' ose s'lejohet të nisë këtë workflow (403). GitHub: ${ghDetail}`,
         },
         { status: 403 },
       );
     }
     return Response.json(
-      { error: `GitHub API ktheu statusin ${status}. Provo përsëri më vonë.` },
+      { error: `GitHub API ktheu statusin ${status}. GitHub: ${ghDetail}` },
       { status: 502 },
     );
   } catch (e) {
