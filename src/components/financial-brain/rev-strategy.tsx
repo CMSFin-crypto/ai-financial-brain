@@ -14,7 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
   TrendingDown, RefreshCw, Loader2, CheckCircle2, XCircle, AlertTriangle,
   Info, Shield, Target, BarChart3, Clock, Ban, FlaskConical, Gauge,
-  ArrowRight, GitCompareArrows, Activity, Layers, Eye, Snowflake,
+  ArrowRight, GitCompareArrows, Activity, Layers, Eye,
 } from 'lucide-react';
 import { useState } from 'react';
 import { TermPop } from './metric-pop';
@@ -298,13 +298,6 @@ export function REVStrategy() {
               <GitCompareArrows className="w-3 h-3 mr-1" /> Familje e VEÇANTË nga CTC (IBKR)
             </Badge>
           </div>
-          <p className="text-sm text-muted-foreground mt-2">
-            Reversal 1-javor me <span className="text-cyan-400 font-semibold">konfirmim kundër &quot;falling knife&quot;</span> — univers
-            me likuiditet <span className="text-cyan-400">mesatar (20-80 percentile)</span> mbi pool-in dedikuar me shtresë mid-cap,
-            jo top-kuintil si CTC. Baza teorike: Lehmann (1990), Jegadeesh (1990), Nagel (2012). Parametrat janë{' '}
-            <span className="inline-flex items-center gap-1 text-cyan-400 font-semibold"><Snowflake className="w-3 h-3" />të ngrirë</span> —
-            s&apos;ndryshohen duke parë rezultatet; REJECT mbetet REJECT.
-          </p>
           <div className="mt-3 flex flex-wrap gap-1.5 text-[10px]">
             <span className="px-2 py-1 rounded bg-muted/15">Likuiditeti: 20-80 percentile · ≥$10M/ditë · ≥$10 · shtresë mid-cap $2-20B</span>
             <span className="px-2 py-1 rounded bg-muted/15">Sinjal: ret3d ≤ -8% OSE RSI(2) &lt; 10 · idiosinkratik vs SPY DHE sektor</span>
