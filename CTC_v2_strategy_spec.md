@@ -1,7 +1,7 @@
 # Strategjia CTC v2 — "Delivery" (Trend Continuation)
 
 **Statusi:** Strategji operacionale (funnel i plotë 5-shtresor, tab i dedikuar i izoluar).
-**Versioni i universit bazë:** UNIVERSE_CORE_VERSION = 2 (efektive 2026-09-30)
+**Versioni i universit bazë:** UNIVERSE_CORE_VERSION = 3 (efektive 2026-12-19; v2 efektive 2026-09-30)
 **Data e këtij dokumenti:** 2026-09-30 (krijuar me rregullin e ri të Seksionit 2 — i para-regjistruar)
 
 Ky dokument formalizon rregullat e strategjisë CTC v2 — Delivery, e izoluar nga
@@ -47,8 +47,15 @@ Kriteret e bazës (të fiksuara):
 | c | Likuide | ADV i lartë dollar-volume; spread i ngushtë |
 | d | Listing primar | NYSE/Nasdaq, listing i vetëm |
 
-Implementimi: `src/lib/scanner/universe-core.ts` (~200 emra, `UNIVERSE_CORE_VERSION = 2`,
+Implementimi: `src/lib/scanner/universe-core.ts` (~300 emra, `UNIVERSE_CORE_VERSION = 3`,
 `UNIVERSE_CORE_META` ekspozohet në përgjigjen e `/api/ibkr-scan` për transparencë).
+
+**Zgjerimi v3 (i para-regjistruar 2026-12-19, me kërkesë të përdoruesit):** universi u
+zgjerua 201 → 300 emra duke ruajtur fiks të katër kriteret e mësipërme (a–d). Çdo emër
+i shtuar është US-domestic, US-GAAP filer 10-K, large/mega-cap, i listuar NYSE/Nasdaq —
+asnjë ADR/20-F/40-F s'u shtua. Ndryshimi prek vetëm gjerësinë e bazës (breadth), jo
+filtrot, peshat, pragjet apo politikat e delivery; zbatohet për të dy skanimet (tab-i
+CTC dhe tab-i IBKR, që ndajnë të njëjtin funnel në `/api/ibkr-scan`).
 Zëvendëson "400-listën e përzier" (`universe-400.ts`, e fshirë), e cila përmbante:
 
 - **ADRs / filerat e huaj** (BABA, JD, NIO, TSM, ASML, AZN, GSK, NVS, SNY, TM,

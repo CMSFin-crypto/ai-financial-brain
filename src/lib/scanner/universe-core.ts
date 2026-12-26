@@ -1,6 +1,10 @@
 // ═══════════════════════════════════════════════════════════════
-// UNIVERSE CORE — Universi bazë i pastër (~200 emra)
+// UNIVERSE CORE — Universi bazë i pastër (~300 emra)
 // ═══════════════════════════════════════════════════════════════
+// v3 (efektive 2026-12-19): zgjerim 201 → 300 emra me KËRKESË TË
+// PËRDORUESIT. Të njëjtat kritere, pa asnjë përjashtim: çdo emër i
+// shtuar është US-domestic, US-GAAP filer (10-K), large/mega-cap,
+// i listuar në NYSE/Nasdaq. Asnjë ADR/20-F/40-F s'u shtua.
 // Zëvendëson "400-listën e përzier" (universe-400.ts) — KORRIGJIM
 // CILËSIE TË DHËNASH, JO TUNIM PARAMETRI (see CTC_v2_strategy_spec.md,
 // Seksioni 2 — i para-regjistruar 2026-09-30, para çdo vlerësimi rezultatesh).
@@ -26,8 +30,8 @@
 // (top-kuintil percentile i dollar-volume 20d brenda kësaj baze — jo brenda
 // 400-listës së vjetër).
 
-export const UNIVERSE_CORE_VERSION = 2;
-export const UNIVERSE_CORE_EFFECTIVE_DATE = '2026-09-30';
+export const UNIVERSE_CORE_VERSION = 3;
+export const UNIVERSE_CORE_EFFECTIVE_DATE = '2026-12-19';
 
 export const UNIVERSE_CORE_CRITERIA =
   'US-domestic, US-GAAP filer (10-K/10-Q/8-K, jo ADR/20-F/40-F), large/mega-cap, likuide';
@@ -70,6 +74,33 @@ export const UNIVERSE_CORE: string[] = [
   "AMT","CCI","EQIX","DLR","PSA","O","SPG","VICI",
   // ── Utilities (8) ──
   "NEE","DUK","SO","AEP","EXC","SRE","XEL","ED",
+
+  // ══ SHTESA v3 (2026-12-19, 201 → 300) — të njëjtat kritere ══
+
+  // ── Shtesa v3 — Tech / Hardware / Semiconductors (+10) ──
+  "DELL","HPQ","HPE","WDC","STX","SNDK","SMCI","ANET","CDNS","ADSK",
+  // ── Shtesa v3 — Software / AI / Data (+2) ──
+  "PLTR","SNOW",
+  // ── Shtesa v3 — Communication / Media (+2) ──
+  "PINS","OMC",
+  // ── Shtesa v3 — Consumer Discretionary (+10) ──
+  "LULU","YUM","DHI","LEN","PHM","RCL","DAL","EBAY","LVS","MELI",
+  // ── Shtesa v3 — Consumer Staples (+6) ──
+  "TGT","KR","KDP","STZ","MNST","ADM",
+  // ── Shtesa v3 — Healthcare / Pharma (+10) ──
+  "BIIB","MRNA","DXCM","ALGN","ZTS","MTD","WAT","DGX","A","UTHR",
+  // ── Shtesa v3 — Financials / Banks / Exchanges (+12) ──
+  "BK","STT","NDAQ","CBOE","MSCI","RF","FITB","CFG","AMP","HIG","AFL","COIN",
+  // ── Shtesa v3 — Energy (+6) ──
+  "DVN","EQT","KMI","LNG","BKR","TRGP",
+  // ── Shtesa v3 — Industrials / Transport / Defense (+14) ──
+  "ADP","CTAS","VRSK","RSG","EMR","MMM","LHX","GD","PCAR","JCI","TT","AME","ODFL","UPS",
+  // ── Shtesa v3 — Materials / Mining (+8) ──
+  "DD","DOW","LYB","PPG","ECL","MLM","VMC","CE",
+  // ── Shtesa v3 — REITs (+10) ──
+  "PLD","WELL","AVB","EQR","ESS","MAA","BXP","KIM","REG","FRT",
+  // ── Shtesa v3 — Utilities (+9) ──
+  "D","PEG","DTE","PPL","AEE","ES","WEC","ETR","AWK",
 ];
 
 // Dedupe (siguri — lista e mësipërme duhet të jetë unike)
@@ -83,12 +114,12 @@ export const UNIVERSE_CORE_META = {
   criteria: UNIVERSE_CORE_CRITERIA,
   size: SCAN_UNIVERSE_SIZE,
   rationale:
-    'Korrigjim cilësie të dhënash (EDGAR coverage, ADR filing mismatch) — i para-regjistruar para vlerësimit të rezultateve; jo tunim parametri.',
+    'Korrigjim cilësie të dhënash (EDGAR coverage, ADR filing mismatch) — i para-regjistruar para vlerësimit të rezultateve; jo tunim parametri. v3: zgjerim 201→300 emra me të njëjtat kritere (kërkesë e përdoruesit, 2026-12-19).',
 } as const;
 
 /**
  * Kthen universin bazë të pastër (deduped, i kufizuar në `limit`).
- * Default = gjithë bazën (~200 emra).
+ * Default = gjithë bazën (~300 emra).
  */
 export function getScanUniverse(limit: number = SCAN_UNIVERSE_SIZE): string[] {
   return DEDUPED.slice(0, limit);

@@ -392,7 +392,7 @@ interface FunnelResponse {
 // ═══════════════════════════════════════════════════════════════
 // MAIN GET HANDLER
 // ═══════════════════════════════════════════════════════════════
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 // Exported core scan function (reusable by other routes)
 export async function runIBKRScan(): Promise<FunnelResponse> {
@@ -456,7 +456,7 @@ export async function runIBKRScan(): Promise<FunnelResponse> {
 
   // ── 1b. TOP-KUINTIL I LIKUIDITETIT mbi BAZËN E PASTËR (CTC v2 — spec §2) ──
   // Dollar-volume 20d point-in-time për çdo emër me të dhëna; pragu Q80 (nearest-rank)
-  // përcakton zonën CTC (top 20%). Llogaritet mbi bazën core (~200 US-domestic filers) —
+  // përcakton zonën CTC (top 20%). Llogaritet mbi bazën core (~300 US-domestic filers) —
   // JO mbi 400-listën e vjetër të përzier. Rendi: filtër bazë → pastaj rankim likuiditeti.
   const dolVolBySym = new Map<string, number>();
   for (const sym of syms) {

@@ -16,7 +16,6 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import {
   TrendingUp, CheckCircle2, Eye, RefreshCw, AlertTriangle, Inbox, Activity,
 } from 'lucide-react';
@@ -72,15 +71,6 @@ export function CTCDelivery() {
 
   return (
     <div className="space-y-4">
-      {/* Shënimi i tab-it të dedikuar */}
-      <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/5 px-3 py-2 text-[12px] text-muted-foreground flex items-start gap-2">
-        <TrendingUp className="w-3.5 h-3.5 text-emerald-400 mt-0.5 flex-shrink-0" />
-        <span>
-          Tab i dedikuar për strategjinë <strong className="text-emerald-400">CTC v2 — Delivery</strong>: skanimi, kandidatët dhe ditari janë këtu të izoluar.
-          Mjetet ndihmëse (Learning Engine, Kërko Aksion, Validation Lab) mbeten te tab-i <strong className="text-foreground">IBKR</strong> — asnjë përzierje.
-        </span>
-      </div>
-
       {/* Overview — strategjia delivery */}
       <Card className="border-emerald-500/20 bg-emerald-500/5">
         <CardContent className="p-5">
@@ -91,18 +81,6 @@ export function CTCDelivery() {
               <p className="text-[13px] text-muted-foreground">Trend Continuation Swing v2 · pozicione swing «delivery» 1–10 ditë — jo intraday</p>
             </div>
           </div>
-          <p className="text-[14px] text-muted-foreground leading-relaxed">
-            Swing trading i rregulluar nga trendi — çdo kandidat delivery kalon funnel-in:
-            <strong className="text-foreground"> Bazë core (~200 US-domestic) → Top-kuintil likuiditet → Trend → Setup (vetëm TREND_CONT) → Risk+Gap Gate → Top 1–5</strong>.
-            Komponimi i score-it:{' '}
-            <TermPop term="w_trend" iconClass="w-2.5 h-2.5"><Badge variant="outline" className="mx-0.5 text-[11px] border-blue-500/30 text-blue-400 bg-blue-500/10">15% Trend</Badge></TermPop>+
-            <TermPop term="w_rs" iconClass="w-2.5 h-2.5"><Badge variant="outline" className="mx-0.5 text-[11px] border-violet-500/30 text-violet-400 bg-violet-500/10">25% RS</Badge></TermPop>+
-            <TermPop term="w_momentum" iconClass="w-2.5 h-2.5"><Badge variant="outline" className="mx-0.5 text-[11px] border-emerald-500/30 text-emerald-400 bg-emerald-500/10">15% Momentum</Badge></TermPop>+
-            <TermPop term="w_volum" iconClass="w-2.5 h-2.5"><Badge variant="outline" className="mx-0.5 text-[11px] border-cyan-500/30 text-cyan-400 bg-cyan-500/10">15% Volum</Badge></TermPop>+
-            <TermPop term="w_setup" iconClass="w-2.5 h-2.5"><Badge variant="outline" className="mx-0.5 text-[11px] border-amber-500/30 text-amber-400 bg-amber-500/10">10% Setup</Badge></TermPop>+
-            <TermPop term="w_likuiditet" iconClass="w-2.5 h-2.5"><Badge variant="outline" className="mx-0.5 text-[11px] border-sky-500/30 text-sky-400 bg-sky-500/10">10% Likuiditet</Badge></TermPop>+
-            <TermPop term="w_risk" iconClass="w-2.5 h-2.5"><Badge variant="outline" className="mx-0.5 text-[11px] border-red-500/30 text-red-400 bg-red-500/10">10% Risk</Badge></TermPop>
-          </p>
           <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[12px]">
             <div className="rounded-lg bg-muted/20 border border-border/40 px-3 py-2">
               <TermPop term="politika_setup" iconClass="w-2.5 h-2.5">
@@ -129,8 +107,8 @@ export function CTCDelivery() {
             <div className="flex items-center gap-3">
               <Activity className="w-5 h-5 text-blue-400" />
               <div>
-                <h3 className="text-[15px] font-bold text-foreground">Funnel Scanner — Univers Core <span className="text-emerald-400">v2</span> (~200)</h3>
-                <p className="text-[13px] text-muted-foreground">Kandidatët delivery: bazë core US-domestic (~200) → top-kuintil dollar-vol → trend → vetëm TREND_CONT → risk+gap gate → max 3 pozicione</p>
+                <h3 className="text-[15px] font-bold text-foreground">Funnel Scanner — Univers Core <span className="text-emerald-400">v3</span> (~300)</h3>
+                <p className="text-[13px] text-muted-foreground">Kandidatët delivery: bazë core US-domestic (~300) → top-kuintil dollar-vol → trend → vetëm TREND_CONT → risk+gap gate → max 3 pozicione</p>
               </div>
             </div>
             <button onClick={runScan} disabled={loading} className="flex items-center gap-1.5 text-[13px] px-3 py-1.5 rounded-md bg-blue-500/10 border border-blue-500/30 text-blue-400 hover:bg-blue-500/20 transition-colors disabled:opacity-50">
