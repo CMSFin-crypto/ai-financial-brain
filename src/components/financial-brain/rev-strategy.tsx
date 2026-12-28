@@ -406,9 +406,10 @@ export function REVStrategy() {
       {/* ── Header — vetëm emri ── */}
       <Card className="border-cyan-500/30 bg-cyan-500/5">
         <CardContent className="pt-4">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <TrendingDown className="w-5 h-5 text-cyan-400" />
-            <h2 className="text-lg font-bold">REV v1 — Confirmed Short-Term Reversal</h2>
+            <h2 className="text-lg font-bold">REV — Confirmed Short-Term Reversal</h2>
+            <Badge className="bg-cyan-600 text-white text-[10px]">versioni 1.2</Badge>
           </div>
         </CardContent>
       </Card>
