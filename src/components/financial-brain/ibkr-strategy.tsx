@@ -3744,9 +3744,6 @@ export function IBKRStrategy() {
             </Popover>
             </div>
           </div>
-          <p className="text-[12px] text-muted-foreground mt-1.5">
-            Sistemi mëson vetë nga e kaluara: vlerëson rezultatet e sinjaleve me daily bars reale, zbulon zonat fituese (RSI, ADX, Trend, Volum, Regjim) dhe i aplikon si pesha në skanerin e radhës — automatikisht, çdo ditë në 05:00 UTC.
-          </p>
         </CardContent>
       </Card>
 
