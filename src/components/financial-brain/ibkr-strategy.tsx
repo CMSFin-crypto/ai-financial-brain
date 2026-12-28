@@ -2743,11 +2743,6 @@ export function Top10JournalCard() {
             </button>
           </div>
         </div>
-        <p className="text-[12px] text-muted-foreground mt-1.5">
-          Ditar i detajuar ruhet automatikisht vetëm për Top 10; WATCHLIST, ATR BLOCK dhe sinjalet e dobëta NUK futen.
-          Kliko simbolin për raportin e detajuar (diagnozë + mësim).
-        </p>
-
         {/* Vëzhguesi live — alarmet e hyrjes/targetit/stop-it (Telegram) */}
         {!loading && data?.dbActive && data?.tablesReady && (
           <div className="mt-2.5 rounded-lg border border-emerald-500/15 bg-emerald-500/[0.03] px-2.5 py-2 flex items-center gap-2 flex-wrap">
@@ -3510,51 +3505,24 @@ export function IBKRStrategy() {
 
   return (
     <div className="space-y-4">
-      {/* Overview */}
+      {/* Overview — vetëm emri + funneli */}
       <Card className="border-emerald-500/20 bg-emerald-500/5">
-        <CardContent className="p-5">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="bg-emerald-500/15 rounded-lg p-2.5"><TrendingUp className="w-6 h-6 text-emerald-400" /></div>
-            <div>
-              <h2 className="text-lg font-bold text-foreground">Strategjia: Trend Continuation Swing <span className="text-emerald-400">v2</span></h2>
-              <p className="text-[13px] text-muted-foreground">Funnel: 400 → Likuiditet ($50M) → Trend → Setup (vetëm TREND_CONT) → Risk+Gap Gate → 1-5 Top Stocks</p>
-            </div>
-          </div>
-          <p className="text-[14px] text-muted-foreground leading-relaxed">
-            Swing trading i rregulluar nga trendi per <strong className="text-foreground">IBKR</strong> — i rikalibruar nga zero mbi 10-vjeçarin e validimit.
-            Komponimi i score-it: <Badge variant="outline" className="mx-0.5 text-[11px] border-blue-500/30 text-blue-400 bg-blue-500/10">15% Trend</Badge> +
-            <Badge variant="outline" className="mx-0.5 text-[11px] border-violet-500/30 text-violet-400 bg-violet-500/10">25% RS</Badge> +
-            <Badge variant="outline" className="mx-0.5 text-[11px] border-emerald-500/30 text-emerald-400 bg-emerald-500/10">15% Momentum</Badge> +
-            <Badge variant="outline" className="mx-0.5 text-[11px] border-cyan-500/30 text-cyan-400 bg-cyan-500/10">15% Volum</Badge> +
-            <Badge variant="outline" className="mx-0.5 text-[11px] border-amber-500/30 text-amber-400 bg-amber-500/10">10% Setup</Badge> +
-            <Badge variant="outline" className="mx-0.5 text-[11px] border-sky-500/30 text-sky-400 bg-sky-500/10">10% Likuiditet</Badge> +
-            <Badge variant="outline" className="mx-0.5 text-[11px] border-red-500/30 text-red-400 bg-red-500/10">10% Risk</Badge>
-          </p>
-          <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[12px]">
-            <div className="rounded-lg bg-muted/20 border border-border/40 px-3 py-2">
-              <span className="text-muted-foreground">Politika e setup-it (10-vjeçar): </span>
-              <strong className="text-emerald-400">TREND_CONT i vetmi i tregtueshëm</strong>
-              <span className="text-muted-foreground"> (+$2.7K) — PULLBACK (-$12.3K) dhe BREAKOUT (-$2.2K) vetëm WATCHLIST</span>
-            </div>
-            <div className="rounded-lg bg-muted/20 border border-border/40 px-3 py-2">
-              <span className="text-muted-foreground">Frekuenca: </span>
-              <strong className="text-emerald-400">max 3 pozicione · 1/sektor · 10-ditë cooldown/simbol</strong>
-              <span className="text-muted-foreground"> — kundër kostove (hanin 149% të fitimit bruto)</span>
-            </div>
+        <CardContent className="pt-4 pb-4">
+          <div className="flex items-center gap-2 flex-wrap">
+            <TrendingUp className="w-5 h-5 text-emerald-400" />
+            <h2 className="text-lg font-bold text-foreground">IBKR — Trend Continuation Swing <span className="text-emerald-400">v2</span></h2>
+            <span className="text-[12px] text-muted-foreground">400 → Likuiditet ($50M) → Trend → vetëm TREND_CONT → Risk+Gap Gate → 1-5 Top Stocks</span>
           </div>
         </CardContent>
       </Card>
 
       {/* Live Scan */}
       <Card className="border-blue-500/20 bg-blue-500/5">
-        <CardContent className="p-5">
+        <CardContent className="pt-3.5 pb-3.5">
           <div className="flex items-center justify-between flex-wrap gap-3">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <Activity className="w-5 h-5 text-blue-400" />
-              <div>
-                <h3 className="text-[15px] font-bold text-foreground">Funnel Scanner — 400 Aksione <span className="text-emerald-400">v2</span></h3>
-                <p className="text-[13px] text-muted-foreground">400 → likuiditet $50M → trend → vetëm TREND_CONT → risk+gap gate → max 3 pozicione</p>
-              </div>
+              <h3 className="text-[15px] font-bold text-foreground">Funnel Scanner — 400 Aksione <span className="text-emerald-400">v2</span></h3>
             </div>
             <button onClick={runScan} disabled={loading} className="flex items-center gap-1.5 text-[13px] px-3 py-1.5 rounded-md bg-blue-500/10 border border-blue-500/30 text-blue-400 hover:bg-blue-500/20 transition-colors disabled:opacity-50">
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -4069,12 +4037,6 @@ export function IBKRStrategy() {
         ))}</div>
       </Section>
 
-      {/* Score formula reference */}
-      <div className="border border-blue-500/20 rounded-lg px-4 py-3 bg-blue-500/5">
-        <p className="text-[12px] text-blue-400/70 leading-relaxed">
-          <strong>Score =</strong> 25% Trend Quality + 20% Relative Strength + 15% Momentum + 15% Volume Confirmation + 10% Setup Quality + 10% Fundamentals (placeholder) + 5% Risk Quality. Nje score i larte teknik nuk e kompensoj event-risk-un. Nje aksion me score 88 por earnings neserr marre <strong>EVENT_RISK</strong> ose <strong>NO_TRADE</strong>.
-        </p>
-      </div>
     </div>
   );
 }
