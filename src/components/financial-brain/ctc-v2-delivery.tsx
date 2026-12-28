@@ -71,31 +71,12 @@ export function CTCDelivery() {
 
   return (
     <div className="space-y-4">
-      {/* Overview — strategjia delivery */}
+      {/* Header — vetëm emri */}
       <Card className="border-emerald-500/20 bg-emerald-500/5">
-        <CardContent className="p-5">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="bg-emerald-500/15 rounded-lg p-2.5"><TrendingUp className="w-6 h-6 text-emerald-400" /></div>
-            <div>
-              <h2 className="text-lg font-bold text-foreground">CTC v2 — <span className="text-emerald-400">Delivery</span></h2>
-              <p className="text-[13px] text-muted-foreground">Trend Continuation Swing v2 · pozicione swing «delivery» 1–10 ditë — jo intraday</p>
-            </div>
-          </div>
-          <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[12px]">
-            <div className="rounded-lg bg-muted/20 border border-border/40 px-3 py-2">
-              <TermPop term="politika_setup" iconClass="w-2.5 h-2.5">
-                <span className="text-muted-foreground">Politika e setup-it (10-vjeçar): </span>
-                <strong className="text-emerald-400">TREND_CONT i vetmi i tregtueshëm</strong>
-                <span className="text-muted-foreground"> (+$2.7K) — PULLBACK (-$12.3K) dhe BREAKOUT (-$2.2K) vetëm WATCHLIST</span>
-              </TermPop>
-            </div>
-            <div className="rounded-lg bg-muted/20 border border-border/40 px-3 py-2">
-              <TermPop term="frekuenca" iconClass="w-2.5 h-2.5">
-                <span className="text-muted-foreground">Frekuenca: </span>
-                <strong className="text-emerald-400">max 3 pozicione · 1/sektor · 10-ditë cooldown/simbol</strong>
-                <span className="text-muted-foreground"> — kundër kostove (hanin 149% të fitimit bruto)</span>
-              </TermPop>
-            </div>
+        <CardContent className="pt-4 pb-4">
+          <div className="flex items-center gap-2">
+            <TrendingUp className="w-5 h-5 text-emerald-400" />
+            <h2 className="text-lg font-bold text-foreground">CTC v2 — <span className="text-emerald-400">Delivery</span></h2>
           </div>
         </CardContent>
       </Card>
@@ -106,10 +87,7 @@ export function CTCDelivery() {
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="flex items-center gap-3">
               <Activity className="w-5 h-5 text-blue-400" />
-              <div>
-                <h3 className="text-[15px] font-bold text-foreground">Funnel Scanner — Univers Core <span className="text-emerald-400">v3</span> (~300)</h3>
-                <p className="text-[13px] text-muted-foreground">Kandidatët delivery: bazë core US-domestic (~300) → top-kuintil dollar-vol → trend → vetëm TREND_CONT → risk+gap gate → max 3 pozicione</p>
-              </div>
+              <h3 className="text-[15px] font-bold text-foreground">Funnel Scanner — Univers Core <span className="text-emerald-400">v3</span> (~300)</h3>
             </div>
             <button onClick={runScan} disabled={loading} className="flex items-center gap-1.5 text-[13px] px-3 py-1.5 rounded-md bg-blue-500/10 border border-blue-500/30 text-blue-400 hover:bg-blue-500/20 transition-colors disabled:opacity-50">
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
