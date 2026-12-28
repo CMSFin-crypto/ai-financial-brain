@@ -838,6 +838,8 @@ export function StockCard({ stock, rank, vp, fund, fundLoading, minimal }: { sto
           </div>
         )}
 
+        {/* Swing Prediction — fshehur në modalitetin minimal */}
+        {!minimal && (
         <div className="mt-2.5 rounded-lg bg-cyan-500/5 border border-cyan-500/15 p-2.5">
           <div className="flex items-center gap-1.5 mb-2">
             <Activity className="w-3.5 h-3.5 text-cyan-400" />
@@ -871,7 +873,7 @@ export function StockCard({ stock, rank, vp, fund, fundLoading, minimal }: { sto
             </MiniPopover>
           </div>
         </div>
-
+        )}
 
         {/* Quick stats row */}
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-muted-foreground">
@@ -911,14 +913,17 @@ export function StockCard({ stock, rank, vp, fund, fundLoading, minimal }: { sto
             verdict={vADX}
           />        </div>
 
-        {/* EMA / SMA values */}
+        {/* EMA / SMA values — fshehur në modalitetin minimal */}
+        {!minimal && (
         <div className="mt-1.5 flex items-center gap-x-4 gap-y-1 text-[12px] text-muted-foreground">
           <span><TermPop term="ib_mesataret">EMA10</TermPop> <span className="text-cyan-300 font-medium">${(stock.ema10Val ?? 0).toFixed(2)}</span></span>
           <span><TermPop term="ib_mesataret">EMA20</TermPop> <span className="text-cyan-300 font-medium">${(stock.ema20Val ?? 0).toFixed(2)}</span></span>
           <span><TermPop term="ib_mesataret">SMA50</TermPop> <span className="text-foreground/70 font-medium">${(stock.sma50Val ?? 0).toFixed(2)}</span></span>
         </div>
+        )}
 
-        {/* Liquidity Metrics */}
+        {/* Liquidity Metrics — fshehur në modalitetin minimal */}
+        {!minimal && (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px]">
           <MiniPopover label={"ADV " + (stock.avgDolVol20d >= 1e9 ? (stock.avgDolVol20d / 1e9).toFixed(1) + 'B' : (stock.avgDolVol20d / 1e6).toFixed(0) + 'M')} desc={"Average Dollar Volume 20D: sa dollarra tregtohen mesatarisht ne dite. Llogaritet si mesatarja e (close x volume) per 20 ditet e fundit. >$100M = Excellent, $50-100M = Strong, $20-50M = Good."} >
             <span className={"inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium " + (stock.avgDolVol20d >= 50e6 ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/20" : stock.avgDolVol20d >= 20e6 ? "bg-amber-500/15 text-amber-400 border border-amber-500/20" : "bg-red-500/15 text-red-400 border border-red-500/20")}>
@@ -968,6 +973,7 @@ export function StockCard({ stock, rank, vp, fund, fundLoading, minimal }: { sto
             {!showChanges && <ChevronDown className="w-3 h-3" />}
           </button>
         </div>
+        )}
 
         {/* Volume Profile info — from Adaptive Scanner Engine */}
         {vp && (
@@ -1130,8 +1136,8 @@ export function StockCard({ stock, rank, vp, fund, fundLoading, minimal }: { sto
           </div>
         )}
 
-        {/* Warnings */}
-        {stock.warnings.length > 0 && (
+        {/* Warnings — fshehur në modalitetin minimal */}
+        {!minimal && stock.warnings.length > 0 && (
           <div className="mt-2 flex items-start gap-2.5 px-3 py-2 rounded-lg bg-amber-500/5 border border-amber-500/15">
             <AlertTriangle className="w-4 h-4 text-amber-400 mt-0.5 flex-shrink-0" />
             <div className="space-y-1 min-w-0 flex-1">

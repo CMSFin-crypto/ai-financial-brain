@@ -85,15 +85,12 @@ export function CTCDelivery() {
         </Card>
       )}
 
-      {/* Rezultatet — funnel, regime, sektoret */}
+      {/* Rezultatet — kandidatët fillim, konteksti (funnel/regjimi/sektoret) pas */}
       {data && (
         <div className="space-y-4">
-          <FunnelViz funnel={data.funnel} />
           <p className="text-[11px] text-muted-foreground">
             Skanuar: {new Date(data.scannedAt).toLocaleTimeString('sq-AL', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
           </p>
-          <RegimeBanner regimeDetail={data.regimeDetail} regimeOk={data.regimeOk} />
-          <SectorDonut sectorExposure={data.sectorExposure} />
 
           {/* READY — kandidatët delivery */}
           {readyStocks.length > 0 && (
@@ -126,6 +123,11 @@ export function CTCDelivery() {
               </CardContent>
             </Card>
           )}
+
+          {/* Konteksti i skanimit — funnel, regjimi, sektoret */}
+          <FunnelViz funnel={data.funnel} />
+          <RegimeBanner regimeDetail={data.regimeDetail} regimeOk={data.regimeOk} />
+          <SectorDonut sectorExposure={data.sectorExposure} />
 
           {/* Ditari Top 10 — journal i tregtive delivery të kësaj strategjie */}
           <Top10JournalCard />
