@@ -36,7 +36,7 @@ import {
 
 export const maxDuration = 300;
 
-const UNIVERSE = [...new Set([...getScanUniverse(400), ...REV_MIDCAP_TIER])]; // pool i dedikuar REV (amendimi 1.1)
+const UNIVERSE = [...new Set([...getScanUniverse(400), ...REV_MIDCAP_TIER])]; // pool i dedikuar REV (amendimi 1.2: ~300 bazë + shtresë 120 mid-cap)
 
 export interface RevScanCandidate {
   symbol: string;

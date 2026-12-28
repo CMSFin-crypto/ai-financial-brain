@@ -16,7 +16,7 @@
 // ku CTC operon).
 // ═══════════════════════════════════════════════════════════════════
 
-export const REV_HYPOTHESIS_VERSION = 1.1;
+export const REV_HYPOTHESIS_VERSION = 1.2;
 
 export interface RevChangeLogEntry {
   version: number;
@@ -53,6 +53,21 @@ export const REV_CHANGE_LOG: RevChangeLogEntry[] = [
       'sektorit të vet (jo vetëm SPY), që të kapet dobësi specifike e ' +
       'kompanisë, jo shock i gjithë grupit (korrelacioni brenda sektorit ' +
       'rritet, njësoj si te crash sistemik).',
+  },
+  {
+    version: 1.2,
+    date: '2026-12-27',
+    note:
+      'AMENDIM 1.2 — ZGJERIMI I UNIVERSIT (pa prekur pragjet e ngrira): ' +
+      'shtresa mid-cap 59 → 120 emra unikë (+62 neto US-domestic US-GAAP ' +
+      'filers, pa ADR/20-F, NYSE/Nasdaq, $2-20B; MAA hiqet nga shtresa ' +
+      'sepse u bë anëtar i bazës core pas CTC v3) — pool-i dedikuar REV ' +
+      'kalojnë ~359 → ~420 emra (baza 300 pas CTC v3 + shtresa 120). Filtri ' +
+      '20-80 percentile + pragjet absolute ($10M/ditë, $10) vazhdojnë ' +
+      'të vlejnë për të gjithë; gate-i i përbërjes (≥40% mid-cap në zonë) ' +
+      'i pandryshuar — shtesa vetëm e forcon përbërjen e saktë mid-cap. ' +
+      'Arsyetimi: mbulim më i gjerë i zonës ku Nagel (2012) dokumenton ' +
+      'reversal-in, pa ndryshuar asnjë prag sinjali/risku.',
   },
 ];
 

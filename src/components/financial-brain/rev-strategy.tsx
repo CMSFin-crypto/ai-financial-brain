@@ -92,16 +92,6 @@ interface RevValidateData {
   error?: string;
 }
 
-const CTC_COMPARISON = [
-  { dimension: 'Beti', ctc: 'Vazhdon lëvizja', rev: 'Kthehet mbrapsht lëvizja' },
-  { dimension: 'Likuiditeti', ctc: 'Top kuintil (top 20%)', rev: 'Zona e mesme (20-80p) mbi pool dedikuar me shtresë mid-cap' },
-  { dimension: 'Gate i lajmeve', ctc: 'PEAD — bonus', rev: '8-K real → BLLOKO + EDGAR fail-closed (kusht sigurie)' },
-  { dimension: 'Regjimi i preferuar', ctc: 'Trending (ADX i lartë)', rev: 'Edhe në chop; kujdes te crash sistemik DHE shock sektorial' },
-  { dimension: 'Win rate i pritur', ctc: '~35-45%', rev: '~60-70% (profili i GLM-it)' },
-  { dimension: 'R mesatar', ctc: 'I vogël pozitiv, R:R>1', rev: 'Target modest, win rate kompenson' },
-  { dimension: 'Rreziku kryesor', ctc: 'Hyrje e vonuar', rev: '"Falling knife" — vazhdim i rënies' },
-];
-
 const fmtPct = (v: number, d = 1) => `${v >= 0 ? '' : ''}${v.toFixed(d)}%`;
 const fmtMoney = (v: number) => `$${v.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
 
@@ -292,7 +282,7 @@ export function REVStrategy() {
             <div className="flex items-center gap-2">
               <TrendingDown className="w-5 h-5 text-cyan-400" />
               <h2 className="text-lg font-bold">REV v1 — Confirmed Short-Term Reversal</h2>
-              <Badge className="bg-cyan-600 text-white text-[10px]">v1.1 · HIPOTEZË E NGRIRË</Badge>
+              <Badge className="bg-cyan-600 text-white text-[10px]">v1.2 · HIPOTEZË E NGRIRË</Badge>
             </div>
             <Badge variant="outline" className="text-[10px] border-cyan-500/40 text-cyan-400">
               <GitCompareArrows className="w-3 h-3 mr-1" /> Familje e VEÇANTË nga CTC (IBKR)
@@ -306,40 +296,6 @@ export function REVStrategy() {
             <span className="px-2 py-1 rounded bg-muted/15">Exit: stop 1.3×ATR14 · target 1.2R · time-stop 3d · max 5d</span>
             <span className="px-2 py-1 rounded bg-muted/15">Risk: 0.5%/tregti · max 3 pozicione · 1/sektor · cooldown 5d</span>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* ── Dallimi nga CTC ── */}
-      <Card>
-        <CardContent className="pt-4">
-          <div className="flex items-center gap-2 mb-2">
-            <GitCompareArrows className="w-4 h-4 text-cyan-400" />
-            <h3 className="text-sm font-semibold">Dallimi themelor nga CTC v2 — mos i përziej</h3>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="text-left text-muted-foreground border-b border-border/50">
-                  <th className="py-1.5 pr-3 font-medium"></th>
-                  <th className="py-1.5 pr-3 font-medium text-emerald-400/80">CTC v2 (tab-i IBKR)</th>
-                  <th className="py-1.5 font-medium text-cyan-400">REV v1 (ky tab)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {CTC_COMPARISON.map((row) => (
-                  <tr key={row.dimension} className="border-b border-border/30 last:border-0">
-                    <td className="py-1.5 pr-3 text-muted-foreground whitespace-nowrap">{row.dimension}</td>
-                    <td className="py-1.5 pr-3">{row.ctc}</td>
-                    <td className="py-1.5 font-medium">{row.rev}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="text-[10px] text-muted-foreground mt-2">
-            Metrikat e REV raportohen veç e veç (spec Seks. 9) — s&apos;përzihen kurrë me Validation Lab-in e CTC. Win rate
-            i lartë s&apos;do të thotë &quot;më i mirë&quot; — krahaso Profit Factor dhe Expectancy neto.
-          </p>
         </CardContent>
       </Card>
 

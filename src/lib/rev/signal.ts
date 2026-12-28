@@ -215,7 +215,7 @@ export function revSectorOf(symbol: string): string {
   return REV_SECTOR_MAP[symbol] ?? 'Tjetër';
 }
 
-// ── Shtresa mid-cap (amendimi 1.1 — Nagel 2012) ───────────────────
+// ── Shtresa mid-cap (amendimi 1.1 — Nagel 2012; zgjerimi 1.2) ─────
 
 /**
  * SHTRESA MID-CAP — kandidatë likuidë S&P 400 / Russell Midcap-stil
@@ -227,6 +227,11 @@ export function revSectorOf(symbol: string): string {
  * percentile + pragjet absolute ($10M/ditë, $10) vazhdojnë të vlejnë
  * për të gjithë. Anëtarësimi në shtresë shërben edhe si klasifikim
  * mid-cap kur market cap nuk është i disponueshëm.
+ *
+ * AMENDIMI 1.2 (2026-12-27): shtresa 59 → 120 emra (+62 neto —
+ * US-domestic US-GAAP filers, pa ADR/20-F, NYSE/Nasdaq; MAA hiqet
+ * nga shtresa sepse u bë anëtar i bazës core pas CTC v3) — pa prekur
+ * pragjet e ngrira; filtri 20-80p + $10M/ditë vazhdon të filtrojë.
  */
 export const REV_MIDCAP_TIER: string[] = [
   // Tech / Semikonduktorë
@@ -244,11 +249,36 @@ export const REV_MIDCAP_TIER: string[] = [
   // Materiale
   'MOS', 'CF',
   // REITs
-  'UDR', 'MAA', 'CPT', 'INVH', 'AMH',
+  'UDR', 'CPT', 'INVH', 'AMH',
   // Komunalitete
   'ATO', 'NJR', 'SR', 'POWL',
   // Komunikim / Media
   'CARG', 'TDS',
+
+  // ══ AMENDIMI 1.2 (2026-12-27): +62 neto — shtresa 120 ══
+
+  // Tech / Semikonduktorë
+  'PSTG', 'SWKS', 'QRVO', 'CIEN', 'TRMB',
+  // Software / IT
+  'AKAM', 'EPAM', 'ROKU',
+  // Industriale / Aero
+  'CW', 'OSK', 'SWK', 'MAS', 'MTZ', 'IEX',
+  // Financa / Banka / Sigurime
+  'ZION', 'PB', 'HBAN', 'GL', 'UNM',
+  // Healthcare / Biotech
+  'EXEL', 'NBIX', 'TECH', 'LH', 'MOH', 'CNC', 'UHS', 'INCY', 'KRYS',
+  // Consumer / Retail
+  'FIVE', 'M', 'KSS', 'GAP', 'ANF', 'DECK', 'BURL', 'PLNT', 'DPZ',
+  // Energji
+  'OVV', 'AR', 'RRC', 'APA', 'CHRD', 'PR', 'CNX',
+  // Materiale
+  'CLF', 'AA', 'EMN', 'PKG', 'AVTR',
+  // REITs
+  'VTR', 'ADC', 'WPC', 'KRC', 'CUZ', 'IRT',
+  // Komunalitete
+  'AES', 'POR', 'LNT',
+  // Media / Shërbime biznesi
+  'NYT', 'CACI', 'EXLS', 'SAIC',
 ];
 
 const REV_MIDCAP_TIER_SET = new Set(REV_MIDCAP_TIER);
