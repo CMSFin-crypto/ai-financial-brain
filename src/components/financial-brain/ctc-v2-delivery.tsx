@@ -23,18 +23,12 @@ import { useState, useEffect, useCallback } from 'react';
 import { TermPop } from './metric-pop';
 import { FunnelViz, SectorDonut, StockCard, RegimeBanner, Top10JournalCard } from './ibkr-strategy';
 import type { FunnelResponse } from '@/app/api/ibkr-scan/route';
-import type { FundamentalReport } from '@/lib/fundamentals/normalize';
 
 export function CTCDelivery() {
   const [data, setData] = useState<FunnelResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [didScan, setDidScan] = useState(false);
-
-  // TASK 26 (i trashëguar nga pamja IBKR): Fundamental Context për
-  // kandidatët e shfaqur — jo-blokues, karta vizatohen menjëherë.
-  const [fundReports, setFundReports] = useState<Record<string, FundamentalReport>>({});
-  const [fundLoading, setFundLoading] = useState(false);
 
   const runScan = useCallback(async () => {
     setLoading(true); setError(null);
@@ -49,22 +43,6 @@ export function CTCDelivery() {
   }, []);
 
   useEffect(() => { runScan(); }, [runScan]);
-
-  // Fundamentet për kandidatët e skanimit (një thirrje e vetme, cache 15 min në server)
-  useEffect(() => {
-    const syms: string[] = (data?.results || []).map(r => r.symbol).slice(0, 15);
-    if (syms.length === 0) return;
-    let cancelled = false;
-    setFundLoading(true);
-    fetch(`/api/fundamental-context?symbols=${syms.join(',')}`)
-      .then(r => (r.ok ? r.json() : null))
-      .then(j => {
-        if (!cancelled && j?.results) setFundReports(j.results);
-      })
-      .catch(() => { /* fundamentet mungojnë → N/A, jo error fatal */ })
-      .finally(() => { if (!cancelled) setFundLoading(false); });
-    return () => { cancelled = true; };
-  }, [data]);
 
   const readyStocks = data?.results.filter(r => r.decision === 'READY') || [];
   const otherStocks = data?.results.filter(r => r.decision !== 'READY') || [];
@@ -124,7 +102,7 @@ export function CTCDelivery() {
                 <CheckCircle2 className="w-4 h-4" />
                 <TermPop term="ready" iconClass="w-3 h-3">READY — Kandidate Delivery, Bracket Order gati ({readyStocks.length})</TermPop>
               </p>
-              {readyStocks.map((s, i) => <StockCard key={s.symbol} stock={s} rank={i + 1} fund={fundReports[s.symbol]} fundLoading={fundLoading} />)}
+              {readyStocks.map((s, i) => <StockCard key={s.symbol} stock={s} rank={i + 1} minimal />)}
             </div>
           )}
 
@@ -135,7 +113,7 @@ export function CTCDelivery() {
                 <Eye className="w-4 h-4" />
                 <TermPop term="watchlist" iconClass="w-3 h-3">WATCHLIST / EVENT RISK ({otherStocks.length})</TermPop>
               </p>
-              {otherStocks.map((s, i) => <StockCard key={s.symbol} stock={s} rank={readyStocks.length + i + 1} fund={fundReports[s.symbol]} fundLoading={fundLoading} />)}
+              {otherStocks.map((s, i) => <StockCard key={s.symbol} stock={s} rank={readyStocks.length + i + 1} minimal />)}
             </div>
           )}
 

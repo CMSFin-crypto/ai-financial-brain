@@ -641,7 +641,7 @@ function fundSectionCls(label: string): string {
 }
 
 // ── Stock Card ──
-export function StockCard({ stock, rank, vp, fund, fundLoading }: { stock: FunnelStock; rank: number; vp?: any; fund?: FundamentalReport | null; fundLoading?: boolean }) {
+export function StockCard({ stock, rank, vp, fund, fundLoading, minimal }: { stock: FunnelStock; rank: number; vp?: any; fund?: FundamentalReport | null; fundLoading?: boolean; minimal?: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const [rankingChanges, setRankingChanges] = useState<any[] | null>(null);
   const [loadingChanges, setLoadingChanges] = useState(false);
@@ -773,8 +773,13 @@ export function StockCard({ stock, rank, vp, fund, fundLoading }: { stock: Funne
           </div>
         </div>
 
-        {/* ═══ Vizual: grafiku i çmimit 60-ditor + radar i 6 shtyllave ═══ */}
+        {/* ═══ Vizual: grafiku i çmimit 60-ditor (+ radar i 6 shtyllave vetëm në modalitetin e plotë) ═══ */}
         {(stock.spark?.length ?? 0) > 10 && (
+          minimal ? (
+            <div className="mt-3">
+              <MiniPriceChart stock={stock} />
+            </div>
+          ) : (
           <div className="mt-3 grid grid-cols-1 md:grid-cols-[1fr_196px] gap-2.5 items-stretch">
             <MiniPriceChart stock={stock} />
             <div className="rounded-lg border border-border/40 bg-muted/10 px-1.5 pt-1.5 pb-0.5 flex flex-col min-w-0">
@@ -785,6 +790,7 @@ export function StockCard({ stock, rank, vp, fund, fundLoading }: { stock: Funne
               <ScoreRadar stock={stock} />
             </div>
           </div>
+          )
         )}
 
         {/* Score breakdown - 6 sub-scores */}
@@ -1138,10 +1144,8 @@ export function StockCard({ stock, rank, vp, fund, fundLoading }: { stock: Funne
           </div>
         )}
 
-        {/* ═══ TASK 26: FUNDAMENTAL CONTEXT — FAZA 1: vetëm panel informues ═══ */}
-        {/* Fundamentet NUK ndryshojnë Technical Score, READY, BUY ose WATCH.
-                Pas testit rigoroz (Technical-only vs Technical + Fundamental)
-                vendosim nëse bëhen filtër real. */}
+        {/* ═══ TASK 26: FUNDAMENTAL CONTEXT — fshehur në modalitetin minimal (CTC delivery) ═══ */}
+        {!minimal && (
         <div className="mt-2 rounded-lg border p-3 space-y-2" style={{
               backgroundColor: 'rgba(14, 165, 233, 0.05)',
               borderColor: 'rgba(14, 165, 233, 0.2)',
@@ -1236,6 +1240,7 @@ export function StockCard({ stock, rank, vp, fund, fundLoading }: { stock: Funne
                 <p className="text-[10.5px] text-muted-foreground/60">N/A — data unavailable (burimi fundamental nuk u përgjigj për këtë simbol)</p>
               )}
         </div>
+        )}
 
         {/* Expanded detail */}
         {expanded && (
@@ -1276,7 +1281,7 @@ export function StockCard({ stock, rank, vp, fund, fundLoading }: { stock: Funne
               </div>
             )}
 
-            {stock.catalystStatus && (
+            {!minimal && stock.catalystStatus && (
               <div className="mt-2 rounded-lg border p-3 space-y-2" style={{
                 backgroundColor: stock.catalystStatus === 'CLEAR' ? 'rgba(16, 185, 129, 0.05)' :
                   stock.catalystStatus === 'POSITIVE' ? 'rgba(59, 130, 246, 0.05)' :
@@ -1424,7 +1429,8 @@ export function StockCard({ stock, rank, vp, fund, fundLoading }: { stock: Funne
           </div>
         )}
 
-        {/* Overnight Risk */}
+        {/* Overnight Risk — fshehur në modalitetin minimal (CTC delivery) */}
+        {!minimal && (
         <div className="mt-2.5 rounded-lg border p-3 space-y-1.5" style={{
             backgroundColor: stock.overnightRiskLevel === 'SAFE' ? 'rgba(16, 185, 129, 0.05)' :
               stock.overnightRiskLevel === 'MODERATE' ? 'rgba(245, 158, 11, 0.05)' :
@@ -1481,6 +1487,7 @@ export function StockCard({ stock, rank, vp, fund, fundLoading }: { stock: Funne
               </MiniPopover>
             </div>
           </div>
+        )}
 
         <button onClick={() => setExpanded(!expanded)} className="w-full flex items-center justify-center gap-1.5 mt-2.5 text-[13px] text-muted-foreground hover:text-foreground transition-colors">
           {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
