@@ -16,7 +16,7 @@ import {
   Info, Shield, Target, BarChart3, Clock, Ban, FlaskConical, Gauge,
   ArrowRight, Activity, Layers, Eye, ArrowUpRight, ArrowDownRight,
 } from 'lucide-react';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { TermPop } from './metric-pop';
 
 // ── Tipet (pasqyrë e API response) ──
@@ -366,7 +366,7 @@ export function REVStrategy() {
   const [valUniverse, setValUniverse] = useState(200);
   const [valYears, setValYears] = useState(3);
 
-  const runScan = async () => {
+  const runScan = useCallback(async () => {
     setScanning(true);
     setScanErr('');
     try {
@@ -379,7 +379,11 @@ export function REVStrategy() {
     } finally {
       setScanning(false);
     }
-  };
+  }, []);
+
+  // Auto-skan sapo hapet faqja/tab-i (njësoj si te CTC & IBKR) —
+  // butoni «Skano tani» mbetet vetëm si «Rifresko».
+  useEffect(() => { runScan(); }, [runScan]);
 
   const runValidation = async () => {
     setValidating(true);
