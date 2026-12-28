@@ -70,6 +70,9 @@ export interface RevScanCandidate {
   slot: 'OPEN_OK' | 'SEKTOR_PLOT' | 'MAX_POZICIONE' | 'VETEM_WATCH';
   reasons: string[];
   warnings: string[];
+  // Grafiku 60-ditor (amendimi 1.2) — mbylljet ditare për sparkline te kartat
+  spark?: number[];
+  sparkDates?: string[];
 }
 
 export interface RevScanResponse {
@@ -501,6 +504,17 @@ export async function GET() {
       .filter((c) => c.status !== 'HYRJE_TANI' && c.status !== 'PRIT_KONFIRMIM')
       .sort(rank);
     const prit = candidates.filter((c) => c.status === 'PRIT_KONFIRMIM').sort(rank);
+
+    // ── Sparkline (amendimi 1.2): 60 ditët e fundit të çmimeve për grafikun
+    // te kartat — pa kërkesa shtesë (bars-at janë tashmë te seriesMap) ──
+    for (const c of [...hyrje, ...prit, ...bllokuar]) {
+      const bars = seriesMap.get(c.symbol);
+      if (bars && bars.length > 10) {
+        const tail = bars.slice(-60);
+        c.spark = tail.map((p) => Math.round(p.close * 100) / 100);
+        c.sparkDates = tail.map((p) => p.date);
+      }
+    }
 
     const counts = {
       hyrjeTani: hyrje.length,

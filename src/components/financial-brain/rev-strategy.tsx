@@ -14,9 +14,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
   TrendingDown, RefreshCw, Loader2, CheckCircle2, XCircle, AlertTriangle,
   Info, Shield, Target, BarChart3, Clock, Ban, FlaskConical, Gauge,
-  ArrowRight, GitCompareArrows, Activity, Layers, Eye,
+  ArrowRight, Activity, Layers, Eye, ArrowUpRight, ArrowDownRight,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { TermPop } from './metric-pop';
 
 // ── Tipet (pasqyrë e API response) ──
@@ -41,6 +41,8 @@ interface RevCandidate {
   riskPerShare: number;
   position: { shares: number; riskDollars: number; notional: number };
   signalDate: string;
+  spark?: number[];
+  sparkDates?: string[];
   confirmation?: { greenCandle: boolean; higherLow: boolean; volumeDeclining: boolean; newLow: boolean; confirmed: boolean };
   gate8k?: { blocked: boolean; lastFilingDate?: string; items?: string };
   edgarGate?: { eligible: boolean; reason?: string; detail: string };
@@ -94,6 +96,123 @@ interface RevValidateData {
 
 const fmtPct = (v: number, d = 1) => `${v >= 0 ? '' : ''}${v.toFixed(d)}%`;
 const fmtMoney = (v: number) => `$${v.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+
+// ── Grafiku i çmimit 60-ditor — sparkline SVG me ENTRY/STOP/TARGET + hover ──
+
+function RevMiniChart({ c }: { c: RevCandidate }) {
+  const spark = c.spark ?? [];
+  const dates = c.sparkDates ?? [];
+  const [hover, setHover] = useState<number | null>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  if (spark.length < 10) return null;
+
+  const W = 600, H = 150;
+  const PADT = 12, PADB = 18, PADL = 6, PADR = 58;
+
+  // Y-domain: çmimet + nivelet e tregtisë (entry/stop/target)
+  const levels = [c.price, c.stop, c.target].filter((v) => typeof v === 'number' && v > 0);
+  let lo = Math.min(...spark, ...levels);
+  let hi = Math.max(...spark, ...levels);
+  const pad = (hi - lo) * 0.06 || hi * 0.02;
+  lo -= pad; hi += pad;
+
+  const n = spark.length;
+  const x = (i: number) => PADL + (i / (n - 1)) * (W - PADL - PADR);
+  const y = (v: number) => PADT + (1 - (v - lo) / (hi - lo)) * (H - PADT - PADB);
+
+  const line = spark.map((v, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const area = `${line} L${x(n - 1).toFixed(1)},${(H - PADB).toFixed(1)} L${x(0).toFixed(1)},${(H - PADB).toFixed(1)} Z`;
+
+  const changePct = ((spark[n - 1] - spark[0]) / spark[0]) * 100;
+  const up = changePct >= 0;
+  const lineColor = up ? '#34d399' : '#f87171';
+  const gradId = `rev-spark-${c.symbol.replace(/[^A-Za-z0-9]/g, '-')}`;
+
+  const refLines = [
+    { v: c.price, color: '#60a5fa', label: 'ENTRY' },
+    { v: c.stop, color: '#f87171', label: 'STOP' },
+    { v: c.target, color: '#34d399', label: 'TARGET' },
+  ].filter((r) => typeof r.v === 'number' && r.v > 0 && r.v >= lo && r.v <= hi);
+
+  const onMove = (e: React.MouseEvent<SVGSVGElement>) => {
+    const rect = svgRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0) return;
+    const px = ((e.clientX - rect.left) / rect.width) * W;
+    const idx = Math.round(((px - PADL) / (W - PADL - PADR)) * (n - 1));
+    setHover(Math.max(0, Math.min(n - 1, idx)));
+  };
+
+  const fmtDate = (d?: string) => (d ? new Date(d).toLocaleDateString('sq-AL', { day: 'numeric', month: 'short' }) : '');
+  const hoverDelta = hover != null ? ((spark[hover] - spark[0]) / spark[0]) * 100 : 0;
+  const fmtPrice = (v: number) => `$${v >= 1000 ? v.toFixed(0) : v.toFixed(2)}`;
+
+  return (
+    <div className="rounded-lg border border-border/40 bg-muted/5 overflow-hidden relative">
+      <div className="flex items-center justify-between px-2.5 pt-1.5">
+        <span className="text-[9.5px] uppercase tracking-wider text-muted-foreground font-medium">Çmimi · 60 ditë</span>
+        <span className={`text-[10.5px] font-bold ${up ? 'text-emerald-400' : 'text-red-400'}`}>
+          {up ? <ArrowUpRight className="w-3 h-3 inline -mt-0.5" /> : <ArrowDownRight className="w-3 h-3 inline -mt-0.5" />}
+          {up ? '+' : ''}{changePct.toFixed(1)}%
+        </span>
+      </div>
+      <svg
+        ref={svgRef}
+        viewBox={`0 0 ${W} ${H}`}
+        className="w-full block cursor-crosshair select-none"
+        onMouseMove={onMove}
+        onMouseLeave={() => setHover(null)}
+        role="img"
+        aria-label={`Grafiku i çmimit 60-ditor për ${c.symbol}`}
+      >
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={lineColor} stopOpacity={0.28} />
+            <stop offset="100%" stopColor={lineColor} stopOpacity={0.02} />
+          </linearGradient>
+        </defs>
+
+        {[0.25, 0.5, 0.75].map((f) => (
+          <line key={f} x1={PADL} x2={W - PADR + 4} y1={PADT + f * (H - PADT - PADB)} y2={PADT + f * (H - PADT - PADB)} stroke="currentColor" className="text-border/40" strokeWidth={0.6} strokeDasharray="2 4" />
+        ))}
+
+        {refLines.map((r) => (
+          <g key={r.label}>
+            <line x1={PADL} x2={W - PADR + 4} y1={y(r.v)} y2={y(r.v)} stroke={r.color} strokeWidth={1} strokeDasharray="4 3" opacity={0.75} />
+            <text x={W - PADR + 8} y={y(r.v) + 3} fontSize={9.5} fill={r.color} fontWeight={700}>{r.label}</text>
+            <text x={W - PADR + 8} y={y(r.v) + 12.5} fontSize={8.5} fill={r.color} opacity={0.8}>{fmtPrice(r.v)}</text>
+          </g>
+        ))}
+
+        <path d={area} fill={`url(#${gradId})`} />
+        <path d={line} fill="none" stroke={lineColor} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+
+        <circle cx={x(n - 1)} cy={y(spark[n - 1])} r={3} fill={lineColor} stroke="currentColor" className="text-background" strokeWidth={1.2} />
+
+        <text x={PADL} y={H - 5} fontSize={8.5} fill="currentColor" className="text-muted-foreground/60">{fmtDate(dates[0])}</text>
+        <text x={x(n - 1)} y={H - 5} fontSize={8.5} fill="currentColor" className="text-muted-foreground/60" textAnchor="end">{fmtDate(dates[n - 1])}</text>
+
+        {hover != null && (
+          <>
+            <line x1={x(hover)} x2={x(hover)} y1={PADT} y2={H - PADB} stroke="rgb(148 163 184)" strokeWidth={0.9} strokeDasharray="3 3" opacity={0.55} />
+            <circle cx={x(hover)} cy={y(spark[hover])} r={3.5} fill={lineColor} stroke="currentColor" className="text-background" strokeWidth={1.5} />
+          </>
+        )}
+      </svg>
+
+      {hover != null && (
+        <div
+          className="absolute top-1 pointer-events-none z-10 -translate-x-1/2 rounded-md border border-border/60 bg-popover/95 px-2 py-1 text-[10.5px] shadow-lg whitespace-nowrap"
+          style={{ left: `${Math.min(88, Math.max(12, (x(hover) / W) * 100))}%` }}
+        >
+          <span className="font-bold text-foreground">{fmtPrice(spark[hover])}</span>
+          <span className="text-muted-foreground"> · {fmtDate(dates[hover])}</span>
+          <span className={`ml-1 font-semibold ${hoverDelta >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>{hoverDelta >= 0 ? '+' : ''}{hoverDelta.toFixed(1)}%</span>
+        </div>
+      )}
+    </div>
+  );
+}
 
 // ── Kartela e kandidatit ──────────────────────────────────────────────
 
@@ -160,6 +279,11 @@ function CandidateCard({ c, kind }: { c: RevCandidate; kind: 'hyrje' | 'prit' | 
           <TermPop term="likuid_pct" iconClass="w-2.5 h-2.5"><p className="text-[9px] text-muted-foreground">Likuid. pct</p></TermPop>
           <p className="text-xs font-bold">{c.liquidityPctile}</p>
         </div>
+      </div>
+
+      {/* Grafiku 60-ditor i çmimit me nivelet e tregtisë */}
+      <div className="mt-2">
+        <RevMiniChart c={c} />
       </div>
 
       {c.confirmation && (
@@ -275,26 +399,12 @@ export function REVStrategy() {
 
   return (
     <div className="space-y-4">
-      {/* ── Header ── */}
+      {/* ── Header — vetëm emri ── */}
       <Card className="border-cyan-500/30 bg-cyan-500/5">
         <CardContent className="pt-4">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2">
-              <TrendingDown className="w-5 h-5 text-cyan-400" />
-              <h2 className="text-lg font-bold">REV v1 — Confirmed Short-Term Reversal</h2>
-              <Badge className="bg-cyan-600 text-white text-[10px]">v1.2 · HIPOTEZË E NGRIRË</Badge>
-            </div>
-            <Badge variant="outline" className="text-[10px] border-cyan-500/40 text-cyan-400">
-              <GitCompareArrows className="w-3 h-3 mr-1" /> Familje e VEÇANTË nga CTC (IBKR)
-            </Badge>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-1.5 text-[10px]">
-            <span className="px-2 py-1 rounded bg-muted/15">Likuiditeti: 20-80 percentile · ≥$10M/ditë · ≥$10 · shtresë mid-cap $2-20B</span>
-            <span className="px-2 py-1 rounded bg-muted/15">Sinjal: ret3d ≤ -8% OSE RSI(2) &lt; 10 · idiosinkratik vs SPY DHE sektor</span>
-            <span className="px-2 py-1 rounded bg-muted/15">Gates: 8-K material → blloko · EDGAR fail-closed (vetëm domestic) · SPY ≤ -3% → blloko</span>
-            <span className="px-2 py-1 rounded bg-muted/15">Konfirmim: green candle / higher low + volum në rënie</span>
-            <span className="px-2 py-1 rounded bg-muted/15">Exit: stop 1.3×ATR14 · target 1.2R · time-stop 3d · max 5d</span>
-            <span className="px-2 py-1 rounded bg-muted/15">Risk: 0.5%/tregti · max 3 pozicione · 1/sektor · cooldown 5d</span>
+          <div className="flex items-center gap-2">
+            <TrendingDown className="w-5 h-5 text-cyan-400" />
+            <h2 className="text-lg font-bold">REV v1 — Confirmed Short-Term Reversal</h2>
           </div>
         </CardContent>
       </Card>
