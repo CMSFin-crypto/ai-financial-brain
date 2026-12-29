@@ -976,7 +976,7 @@ export function StockCard({ stock, rank, vp, fund, fundLoading, minimal }: { sto
         )}
 
         {/* Volume Profile info — from Adaptive Scanner Engine */}
-        {vp && (
+        {!minimal && vp && (
           <div className="mt-2 rounded-lg bg-blue-500/5 border border-blue-500/15 p-2.5">
             <div className="flex items-center gap-1.5 mb-2">
               <BarChart3 className="w-3.5 h-3.5 text-blue-400" />
@@ -3797,7 +3797,7 @@ export function IBKRStrategy() {
         {readyStocks.length > 0 && (
           <div className="space-y-3">
             <p className="text-[13px] text-emerald-400 font-medium flex items-center gap-2"><CheckCircle2 className="w-4 h-4" /> READY — Kandidate per IBKR Bracket Order ({readyStocks.length})</p>
-            {readyStocks.map((s, i) => <StockCard key={s.symbol} stock={s} rank={i + 1} vp={vpMap.get(s.symbol)} fund={fundReports[s.symbol]} fundLoading={fundLoading} />)}
+            {readyStocks.map((s, i) => <StockCard key={s.symbol} stock={s} rank={i + 1} vp={vpMap.get(s.symbol)} fund={fundReports[s.symbol]} fundLoading={fundLoading} minimal />)}
           </div>
         )}
 
@@ -3805,7 +3805,7 @@ export function IBKRStrategy() {
         {otherStocks.length > 0 && (
           <div className="space-y-3">
             <p className="text-[13px] text-amber-400 font-medium flex items-center gap-2"><Eye className="w-4 h-4" /> WATCHLIST / EVENT RISK ({otherStocks.length})</p>
-            {otherStocks.map((s, i) => <StockCard key={s.symbol} stock={s} rank={readyStocks.length + i + 1} vp={vpMap.get(s.symbol)} fund={fundReports[s.symbol]} fundLoading={fundLoading} />)}
+            {otherStocks.map((s, i) => <StockCard key={s.symbol} stock={s} rank={readyStocks.length + i + 1} vp={vpMap.get(s.symbol)} fund={fundReports[s.symbol]} fundLoading={fundLoading} minimal />)}
           </div>
         )}
 
