@@ -3532,7 +3532,226 @@ export function IBKRStrategy() {
         </CardContent>
       </Card>
 
-      {/* Learning Engine — Adaptive Scanner (lart në faqe, pas Funnel Scanner) */}
+      {/* Loading */}
+      {loading && <div className="space-y-3">{[...Array(3)].map((_, i) => <Skeleton key={i} className="h-[200px] rounded-xl" />)}</div>}
+
+      {/* Error */}
+      {error && !loading && (
+        <Card className="border-red-500/20 bg-red-500/5">
+          <CardContent className="flex items-center gap-3 py-4">
+            <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0" />
+            <span className="text-sm text-red-400">{error}</span>
+            <button onClick={runScan} className="ml-auto text-sm text-red-500 hover:underline">Provo perseri</button>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Results */}
+      {data && !loading && (<>
+        <RegimeBanner regimeDetail={data.regimeDetail} regimeOk={data.regimeOk} />
+
+        {/* Funnel */}
+        {data.funnel && <FunnelViz funnel={data.funnel} />}
+
+        {/* Scan time */}
+        <div className="flex items-center gap-4 text-[13px] text-muted-foreground flex-wrap">
+          <span><strong className="text-emerald-400">{readyStocks.length}</strong> READY</span>
+          <span>·</span>
+          <span><strong className="text-amber-400">{otherStocks.length}</strong> WATCHLIST / OTHER</span>
+          {data.scannedAt && (<><span>·</span><span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{new Date(data.scannedAt).toLocaleTimeString('sq-AL')}</span></>)}
+        </div>
+
+        {/* Sector Exposure — donut vizual me legjendë */}
+        {data.sectorExposure && Object.keys(data.sectorExposure).length > 0 && (
+          <SectorDonut sectorExposure={data.sectorExposure} />
+        )}
+
+        {/* READY stocks */}
+        {readyStocks.length > 0 && (
+          <div className="space-y-3">
+            <p className="text-[13px] text-emerald-400 font-medium flex items-center gap-2"><CheckCircle2 className="w-4 h-4" /> READY — Kandidate per IBKR Bracket Order ({readyStocks.length})</p>
+            {readyStocks.map((s, i) => <StockCard key={s.symbol} stock={s} rank={i + 1} vp={vpMap.get(s.symbol)} fund={fundReports[s.symbol]} fundLoading={fundLoading} minimal />)}
+          </div>
+        )}
+
+        {/* Other stocks */}
+        {otherStocks.length > 0 && (
+          <div className="space-y-3">
+            <p className="text-[13px] text-amber-400 font-medium flex items-center gap-2"><Eye className="w-4 h-4" /> WATCHLIST / EVENT RISK ({otherStocks.length})</p>
+            {otherStocks.map((s, i) => <StockCard key={s.symbol} stock={s} rank={readyStocks.length + i + 1} vp={vpMap.get(s.symbol)} fund={fundReports[s.symbol]} fundLoading={fundLoading} minimal />)}
+          </div>
+        )}
+
+        {/* VP READY stocks — from Adaptive Scanner Engine (not in IBKR top 10) */}
+        {data?.vpReady && data.vpReady.length > 0 && (
+          <div className="space-y-3">
+            <p className="text-[13px] text-blue-400 font-medium flex items-center gap-2">
+              <BarChart3 className="w-4 h-4" />
+              VP READY — Volume Profile konfirmoi support ({data.vpReady.length})
+            </p>
+            <p className="text-[11px] text-muted-foreground -mt-2">
+              Këto tickers kaluan VP gate: trend + pullback EMA20 + persist + volum + VP support poshtë + pa resistance sipër
+            </p>
+            {data.vpReady.map((vp: any, i: number) => (
+              <Card key={vp.symbol} className="border-blue-500/20 bg-blue-500/5">
+                <CardContent className="pt-4 pb-4">
+                  {/* flex-wrap: në mobile rreshti i chipave bie nën simbol — s'dalë jashtë viewport-it */}
+                  <div className="flex flex-wrap items-center justify-between gap-y-2 mb-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg font-bold">{vp.symbol}</span>
+                      <MiniPopover label="VP READY — Kaloi VP Gate" desc={"Kjo etiketë tregon se aksioni ka kaluar Volume Profile gate-in e Adaptive Scanner Engine: (1) trend rritës me pullback te EMA20, (2) persistencë 2+ ditë, (3) volum konfirmues, (4) VP support poshtë çmimit (HVN/POC brenda 1.2%), DHE (5) pa rezistencë volumi të afërt sipër. Idealisht: këto janë kandidatët me prioritet për tregtim — kushtet e hyrjes janë konfirmuar nga volumi i tregtuar. Kujdes: VP READY nuk e zëvendëson kontrollin e earnings/macro events — verifikoi gjithmonë Event Gate para hyrjes. Këto tickers mund të mos jenë në listën Top 10 të IBKR funnel-it sepse janë nga universe-i i plotë i 400 aksioneve."} >
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 font-bold">
+                          VP READY
+                        </span>
+                      </MiniPopover>
+                      <MiniPopover label={"Scanner Score " + vp.score + "/100"} desc={"Score-i i scanner-it (0-100) për këtë aksion në universe-in e 400 — i njëjti score total i përdorur për renditjen: kombinim i 6 shtresave (trend, RS, momentum, volum, setup, risk). Idealisht: mbi 65 = kandidat i fortë, 50-64 = mesatar, nën 50 = i dobët. Ky score është i ndryshëm nga VP Score (kyudit) që mat vetëm cilësinë e setup-it të çmimit kundrejt volumit." + (vp.score >= 65 ? " — VLERËSIMI: Score i fortë, kandidat me prioritet." : vp.score >= 50 ? " — VLERËSIMI: Score mesatar — kërko konfirmime shtesë." : " — VLERËSIMI: Score i ulët — kujdes.")} >
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-mono">
+                          Score {vp.score}
+                        </span>
+                      </MiniPopover>
+                  </div>
+                    <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                      {/* TASK 26: fundamentet edhe për kandidatët VP READY (të gjithë) */}
+                      <span title={`Fundamental Context: ${fundReports[vp.symbol]?.contextLabel ?? 'N/A'}`}
+                        className={`text-[9.5px] px-1.5 py-0.5 rounded-full font-bold border ${
+                          fundReports[vp.symbol]?.contextLabel === 'Positive' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'
+                          : fundReports[vp.symbol]?.contextLabel === 'Negative' ? 'bg-red-500/10 text-red-400 border-red-500/25'
+                          : 'bg-muted/20 text-muted-foreground border-muted/30'}`}>
+                        FUND: {fundReports[vp.symbol]?.contextLabel ?? 'N/A'}
+                      </span>
+                      <FundamentalPopup
+                        symbol={vp.symbol}
+                        report={fundReports[vp.symbol] ?? null}
+                        loading={fundLoading}
+                        technicalScore={vp.score}
+                        compact
+                      />
+                      <MiniPopover label={"VP Score " + vp.vpScore + "/100"} desc={"Volume Profile Score 0-100: sa i mirë është setup-i i çmimit në raport me volumin e tregtuar gjatë 20 ditëve të fundit (Daily timeframe). Llogaritet: +35 pikë nëse ka mbështetje volumi (HVN/POC) poshtë çmimit, +20 nëse çmimi është brenda ose mbi Value Area, +25 nëse ka së paku 2% hapësirë deri te rezistenca e ardhshme, +20 nëse nuk ka rezistencë të afërt sipër. Idealisht: 80-100 = Setup i shkëlqyer, 60-79 = Setup i mirë, 40-59 = Mesatar, 0-39 = Setup i dobët."} >
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400">
+                          VP {vp.vpScore}/100
+                        </span>
+                      </MiniPopover>
+                    </div>
+                  </div>
+                  {/* VP metrics */}
+                  <div className="grid grid-cols-3 gap-2 text-[11px] mb-2">
+                    <MiniPopover label={"POC (Point of Control) — $" + (vp.poc?.toFixed(2) ?? '—')} desc={"Pika e Kontrollit — niveli i çmimit ku është tregtuar VOLUMI më i madh gjatë 20 ditëve të fundit. Niveli me pranimin më të lartë të tregut, vepron si 'magnet' — çmimi ka tendencë të kthehet te POC. Idealisht: POC duhet të jetë POSHTË çmimit aktual (funksionon si mbështetje) ose shumë afër çmimit gjatë hyrjes në pullback."} >
+                      <div className="flex flex-col">
+                        <span className="text-muted-foreground">POC</span>
+                        <span className="font-mono font-bold text-amber-400">${vp.poc?.toFixed(2)}</span>
+                      </div>
+                    </MiniPopover>
+                    <MiniPopover label={"VAL (Value Area Low) — $" + (vp.val?.toFixed(2) ?? '—')} desc={"Fundi i Value Area — niveli më i ulët i zonës ku është tregtuar 70% e volumit (20 ditë). Poshtë VAL = zonë me pranim të ulët. Idealisht për pullback entry: hyrja afër VAL me candle rikthimi (bounce) jep R:R shumë të mirë sepse stop-i vendoset afër nën VAL. Kujdes: nëse çmimi e thyen VAL me volum të lartë, shmang long."} >
+                      <div className="flex flex-col">
+                        <span className="text-muted-foreground">VAL</span>
+                        <span className="font-mono font-bold text-blue-400">${vp.val?.toFixed(2)}</span>
+                      </div>
+                    </MiniPopover>
+                    <MiniPopover label={"VAH (Value Area High) — $" + (vp.vah?.toFixed(2) ?? '—')} desc={"Maja e Value Area — niveli më i lartë i zonës ku është tregtuar 70% e volumit (20 ditë). Idealisht: çmimi aktual duhet të jetë NËN VAH me hapësirë për të ngjitur, ose duke e thyer VAH me volum të lartë (breakout i vërtetë). Kujdes: VAH i thyer pa volum = breakout i rremë — mos e ndjek."} >
+                      <div className="flex flex-col">
+                        <span className="text-muted-foreground">VAH</span>
+                        <span className="font-mono font-bold text-blue-400">${vp.vah?.toFixed(2)}</span>
+                      </div>
+                    </MiniPopover>
+                  </div>
+                  {/* HVN info */}
+                  <div className="flex items-center gap-3 text-[10px] mb-2">
+                    {vp.hvnBelow != null && (
+                      <MiniPopover label={"HVN poshte (Support) — $" + vp.hvnBelow.toFixed(2)} desc={"High Volume Node poshtë — zona ku është tregtuar volum të paktën 1.5x mesatarja, tani NËN çmimin aktual. MBËSHTETJE e fortë sepse investitorët e mbrojnë çmimin ku kanë blerë më shumë. Idealisht: brenda 1.2% të çmimit aktual = mbështetje e afërt. Sa më afërt, aq më i sigurt stop-loss-i dhe R:R më i mirë."} >
+                        <span className="flex items-center gap-1">
+                          <span className="text-muted-foreground">HVN↓</span>
+                          <span className="font-mono text-emerald-400">${vp.hvnBelow.toFixed(2)}</span>
+                          {vp.supportBelow && <span className="text-emerald-400 font-bold">✓ support</span>}
+                        </span>
+                      </MiniPopover>
+                    )}
+                    {vp.hvnAbove != null && (
+                      <MiniPopover label={"HVN sipër (Rezistencë) — $" + vp.hvnAbove.toFixed(2)} desc={"High Volume Node sipër — zona ku është tregtuar volum të paktën 1.5x mesatarja, tani MBI çmimin aktual. REZISTENCË e fortë sepse aty janë grumbulluar shumë blerës që duan të dalin në fitim. Idealisht: së paku 2% larg çmimit (hapësirë fitimi). Kujdes: brenda 1.2% = NO_CHASE — mos e ndjek çmimin, prit pullback ose thyerje të konfirmuar."} >
+                        <span className="flex items-center gap-1">
+                          <span className="text-muted-foreground">HVN↑</span>
+                          <span className="font-mono text-muted-foreground">${vp.hvnAbove.toFixed(2)}</span>
+                          {vp.resistanceAbove ? (
+                            <span className="text-red-400 font-bold">⚠ resist</span>
+                          ) : (
+                            <span className="text-emerald-400">pastër</span>
+                          )}
+                        </span>
+                      </MiniPopover>
+                    )}
+                  </div>
+                  {/* Location + status badges */}
+                  <div className="flex items-center gap-2 text-[10px]">
+                    {vp.vpLocation && (
+                      <MiniPopover label={"Location: " + vp.vpLocation.replace('_', ' ')} desc={"Vendndodhja e çmimit në raport me Value Area (70% volum, 20 ditë): IN VA = brenda zonës së pranuar — normale, balanced, entry më i sigurt. ABOVE VA = mbi zonë — moment i fortë por i zgjeruar, rrezik refuzimi; kërkon konfirmim volumi. BELOW VA = nën zonë — pranim i ulët, shmang long derisa kthehet në VA."} >
+                        <span className="px-1.5 py-0.5 rounded bg-muted/50 text-muted-foreground">
+                          Location: {vp.vpLocation.replace('_', ' ')}
+                        </span>
+                      </MiniPopover>
+                    )}
+                    {vp.supportBelow && !vp.resistanceAbove && (
+                      <MiniPopover label="VP_OK — Setup Ideal" desc={"Vlerësim POZITIV: ka mbështetje volumi të afërt poshtë (HVN/POC brenda 1.2%) DHE nuk ka rezistencë të afërt sipër. Konfigurimi IDEAL për hyrje long: risk-i i definuar qartë (stop afër mbështetjes) dhe hapësirë fitimi e pastër sipër. Idealisht: hyr me LIMIT ORDER në zonën e pullback."} >
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold">
+                          ✓ VP_OK
+                        </span>
+                      </MiniPopover>
+                    )}
+                    {vp.resistanceAbove && (
+                      <MiniPopover label="⚠ NO_CHASE — Mos e Ndjek Çmimin" desc={"PARALAJMËRIM: ka rezistencë volumi (HVN ose VAH) brenda 1.2% SIPËR çmimit aktual. MOS e ndjek çmimin me market order — rreziku i refuzimit është i lartë. Idealisht: (1) prit pullback te mbështetja dhe hyj me limit order, ose (2) prit thyerje të konfirmuar me volum + mbyllje ditore mbi VAH."} >
+                        <span className="px-1.5 py-0.5 rounded bg-red-500/15 text-red-400 font-bold">
+                          ⚠ NO_CHASE
+                        </span>
+                      </MiniPopover>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {/* No results */}
+        {data.results.length === 0 && hasScanned && (
+          <Card className="border-border/50 bg-muted/5">
+            <CardContent className="py-6 text-center">
+              <Target className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
+              <p className="text-[14px] text-muted-foreground font-medium">Asnje setup i pershtatshem</p>
+              <p className="text-[13px] text-muted-foreground/60 mt-1.5 mb-4">Asnje aksion nuk kaloi te gjithe fazat e funnel-it.</p>
+              {/* Diagnostic funnel breakdown */}
+              <div className="inline-flex items-center gap-1.5 text-[12px] flex-wrap justify-center">
+                <span className="text-blue-400">{data.funnel.universe} universe</span>
+                <ArrowDown className="w-3 h-3 text-muted-foreground/30" />
+                <span className={data.funnel.passedLiquidity === 0 ? 'text-red-400 font-bold' : 'text-cyan-400'}>{data.funnel.passedLiquidity} likuiditet</span>
+                <ArrowDown className="w-3 h-3 text-muted-foreground/30" />
+                <span className={data.funnel.passedTrend === 0 ? 'text-red-400 font-bold' : 'text-emerald-400'}>{data.funnel.passedTrend} trend</span>
+                <ArrowDown className="w-3 h-3 text-muted-foreground/30" />
+                <span className={data.funnel.passedSetup === 0 ? 'text-red-400 font-bold' : 'text-violet-400'}>{data.funnel.passedSetup} setup</span>
+                <ArrowDown className="w-3 h-3 text-muted-foreground/30" />
+                <span className="text-amber-400 font-bold">{data.funnel.passedRisk} risk gate</span>
+              </div>
+              {/* Bottleneck explanation */}
+              <div className="mt-4 max-w-sm mx-auto">
+                {data.funnel.passedLiquidity === 0 && (
+                  <p className="text-[12px] text-red-400/80">Te dhenat nuk u morren mjaftueshem. Kontrollo API key.</p>
+                )}
+                {data.funnel.passedLiquidity > 0 && data.funnel.passedTrend === 0 && (
+                  <p className="text-[12px] text-amber-400/80">Asnje aksion nuk eshte ne trend rrites — tregu mund te jete i dobet ose ne rije. Regjimi: {data.regimeOk ? 'OK' : 'JO OK'}.</p>
+                )}
+                {data.funnel.passedTrend > 0 && data.funnel.passedSetup === 0 && (
+                  <p className="text-[12px] text-amber-400/80">{data.funnel.passedTrend} aksione ne trend, por asnje nuk ka pullback/breakout aktual. Pris nje pullback 2-8 ditesh.</p>
+                )}
+                {data.funnel.passedSetup > 0 && data.funnel.passedRisk === 0 && (
+                  <p className="text-[12px] text-amber-400/80">{data.funnel.passedSetup} setup-i te gjithe u refuzuan nga risk gate (R:R me i ulet se 1:2, rreziqet e larte, ose regjimi jo OK). Provo perseri me vone.</p>
+                )}
+              </div>
+              {!data.regimeOk && (
+                <p className="text-[12px] text-red-400/70 mt-3">Regjimi i tregut nuk lejon long tani (SPY/QQQ jo mbi SMA 50/200).</p>
+              )}
+            </CardContent>
+          </Card>
+        )}
+      </>)}
+
+      {/* Learning Engine — Adaptive Scanner (pas kandidatëve) */}
       <Card className="border-violet-500/20 bg-violet-500/5">
         <CardContent className="p-4">
           {/* flex-wrap: butonat bien nën titull në mobile — s'dalin jashtë viewport-it */}
@@ -3758,225 +3977,6 @@ export function IBKRStrategy() {
           <StockSearchBox />
         </CardContent>
       </Card>
-
-      {/* Loading */}
-      {loading && <div className="space-y-3">{[...Array(3)].map((_, i) => <Skeleton key={i} className="h-[200px] rounded-xl" />)}</div>}
-
-      {/* Error */}
-      {error && !loading && (
-        <Card className="border-red-500/20 bg-red-500/5">
-          <CardContent className="flex items-center gap-3 py-4">
-            <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0" />
-            <span className="text-sm text-red-400">{error}</span>
-            <button onClick={runScan} className="ml-auto text-sm text-red-500 hover:underline">Provo perseri</button>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Results */}
-      {data && !loading && (<>
-        <RegimeBanner regimeDetail={data.regimeDetail} regimeOk={data.regimeOk} />
-
-        {/* Funnel */}
-        {data.funnel && <FunnelViz funnel={data.funnel} />}
-
-        {/* Scan time */}
-        <div className="flex items-center gap-4 text-[13px] text-muted-foreground flex-wrap">
-          <span><strong className="text-emerald-400">{readyStocks.length}</strong> READY</span>
-          <span>·</span>
-          <span><strong className="text-amber-400">{otherStocks.length}</strong> WATCHLIST / OTHER</span>
-          {data.scannedAt && (<><span>·</span><span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{new Date(data.scannedAt).toLocaleTimeString('sq-AL')}</span></>)}
-        </div>
-
-        {/* Sector Exposure — donut vizual me legjendë */}
-        {data.sectorExposure && Object.keys(data.sectorExposure).length > 0 && (
-          <SectorDonut sectorExposure={data.sectorExposure} />
-        )}
-
-        {/* READY stocks */}
-        {readyStocks.length > 0 && (
-          <div className="space-y-3">
-            <p className="text-[13px] text-emerald-400 font-medium flex items-center gap-2"><CheckCircle2 className="w-4 h-4" /> READY — Kandidate per IBKR Bracket Order ({readyStocks.length})</p>
-            {readyStocks.map((s, i) => <StockCard key={s.symbol} stock={s} rank={i + 1} vp={vpMap.get(s.symbol)} fund={fundReports[s.symbol]} fundLoading={fundLoading} minimal />)}
-          </div>
-        )}
-
-        {/* Other stocks */}
-        {otherStocks.length > 0 && (
-          <div className="space-y-3">
-            <p className="text-[13px] text-amber-400 font-medium flex items-center gap-2"><Eye className="w-4 h-4" /> WATCHLIST / EVENT RISK ({otherStocks.length})</p>
-            {otherStocks.map((s, i) => <StockCard key={s.symbol} stock={s} rank={readyStocks.length + i + 1} vp={vpMap.get(s.symbol)} fund={fundReports[s.symbol]} fundLoading={fundLoading} minimal />)}
-          </div>
-        )}
-
-        {/* VP READY stocks — from Adaptive Scanner Engine (not in IBKR top 10) */}
-        {data?.vpReady && data.vpReady.length > 0 && (
-          <div className="space-y-3">
-            <p className="text-[13px] text-blue-400 font-medium flex items-center gap-2">
-              <BarChart3 className="w-4 h-4" />
-              VP READY — Volume Profile konfirmoi support ({data.vpReady.length})
-            </p>
-            <p className="text-[11px] text-muted-foreground -mt-2">
-              Këto tickers kaluan VP gate: trend + pullback EMA20 + persist + volum + VP support poshtë + pa resistance sipër
-            </p>
-            {data.vpReady.map((vp: any, i: number) => (
-              <Card key={vp.symbol} className="border-blue-500/20 bg-blue-500/5">
-                <CardContent className="pt-4 pb-4">
-                  {/* flex-wrap: në mobile rreshti i chipave bie nën simbol — s'dalë jashtë viewport-it */}
-                  <div className="flex flex-wrap items-center justify-between gap-y-2 mb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-lg font-bold">{vp.symbol}</span>
-                      <MiniPopover label="VP READY — Kaloi VP Gate" desc={"Kjo etiketë tregon se aksioni ka kaluar Volume Profile gate-in e Adaptive Scanner Engine: (1) trend rritës me pullback te EMA20, (2) persistencë 2+ ditë, (3) volum konfirmues, (4) VP support poshtë çmimit (HVN/POC brenda 1.2%), DHE (5) pa rezistencë volumi të afërt sipër. Idealisht: këto janë kandidatët me prioritet për tregtim — kushtet e hyrjes janë konfirmuar nga volumi i tregtuar. Kujdes: VP READY nuk e zëvendëson kontrollin e earnings/macro events — verifikoi gjithmonë Event Gate para hyrjes. Këto tickers mund të mos jenë në listën Top 10 të IBKR funnel-it sepse janë nga universe-i i plotë i 400 aksioneve."} >
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 font-bold">
-                          VP READY
-                        </span>
-                      </MiniPopover>
-                      <MiniPopover label={"Scanner Score " + vp.score + "/100"} desc={"Score-i i scanner-it (0-100) për këtë aksion në universe-in e 400 — i njëjti score total i përdorur për renditjen: kombinim i 6 shtresave (trend, RS, momentum, volum, setup, risk). Idealisht: mbi 65 = kandidat i fortë, 50-64 = mesatar, nën 50 = i dobët. Ky score është i ndryshëm nga VP Score (kyudit) që mat vetëm cilësinë e setup-it të çmimit kundrejt volumit." + (vp.score >= 65 ? " — VLERËSIMI: Score i fortë, kandidat me prioritet." : vp.score >= 50 ? " — VLERËSIMI: Score mesatar — kërko konfirmime shtesë." : " — VLERËSIMI: Score i ulët — kujdes.")} >
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-mono">
-                          Score {vp.score}
-                        </span>
-                      </MiniPopover>
-                  </div>
-                    <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                      {/* TASK 26: fundamentet edhe për kandidatët VP READY (të gjithë) */}
-                      <span title={`Fundamental Context: ${fundReports[vp.symbol]?.contextLabel ?? 'N/A'}`}
-                        className={`text-[9.5px] px-1.5 py-0.5 rounded-full font-bold border ${
-                          fundReports[vp.symbol]?.contextLabel === 'Positive' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'
-                          : fundReports[vp.symbol]?.contextLabel === 'Negative' ? 'bg-red-500/10 text-red-400 border-red-500/25'
-                          : 'bg-muted/20 text-muted-foreground border-muted/30'}`}>
-                        FUND: {fundReports[vp.symbol]?.contextLabel ?? 'N/A'}
-                      </span>
-                      <FundamentalPopup
-                        symbol={vp.symbol}
-                        report={fundReports[vp.symbol] ?? null}
-                        loading={fundLoading}
-                        technicalScore={vp.score}
-                        compact
-                      />
-                      <MiniPopover label={"VP Score " + vp.vpScore + "/100"} desc={"Volume Profile Score 0-100: sa i mirë është setup-i i çmimit në raport me volumin e tregtuar gjatë 20 ditëve të fundit (Daily timeframe). Llogaritet: +35 pikë nëse ka mbështetje volumi (HVN/POC) poshtë çmimit, +20 nëse çmimi është brenda ose mbi Value Area, +25 nëse ka së paku 2% hapësirë deri te rezistenca e ardhshme, +20 nëse nuk ka rezistencë të afërt sipër. Idealisht: 80-100 = Setup i shkëlqyer, 60-79 = Setup i mirë, 40-59 = Mesatar, 0-39 = Setup i dobët."} >
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400">
-                          VP {vp.vpScore}/100
-                        </span>
-                      </MiniPopover>
-                    </div>
-                  </div>
-                  {/* VP metrics */}
-                  <div className="grid grid-cols-3 gap-2 text-[11px] mb-2">
-                    <MiniPopover label={"POC (Point of Control) — $" + (vp.poc?.toFixed(2) ?? '—')} desc={"Pika e Kontrollit — niveli i çmimit ku është tregtuar VOLUMI më i madh gjatë 20 ditëve të fundit. Niveli me pranimin më të lartë të tregut, vepron si 'magnet' — çmimi ka tendencë të kthehet te POC. Idealisht: POC duhet të jetë POSHTË çmimit aktual (funksionon si mbështetje) ose shumë afër çmimit gjatë hyrjes në pullback."} >
-                      <div className="flex flex-col">
-                        <span className="text-muted-foreground">POC</span>
-                        <span className="font-mono font-bold text-amber-400">${vp.poc?.toFixed(2)}</span>
-                      </div>
-                    </MiniPopover>
-                    <MiniPopover label={"VAL (Value Area Low) — $" + (vp.val?.toFixed(2) ?? '—')} desc={"Fundi i Value Area — niveli më i ulët i zonës ku është tregtuar 70% e volumit (20 ditë). Poshtë VAL = zonë me pranim të ulët. Idealisht për pullback entry: hyrja afër VAL me candle rikthimi (bounce) jep R:R shumë të mirë sepse stop-i vendoset afër nën VAL. Kujdes: nëse çmimi e thyen VAL me volum të lartë, shmang long."} >
-                      <div className="flex flex-col">
-                        <span className="text-muted-foreground">VAL</span>
-                        <span className="font-mono font-bold text-blue-400">${vp.val?.toFixed(2)}</span>
-                      </div>
-                    </MiniPopover>
-                    <MiniPopover label={"VAH (Value Area High) — $" + (vp.vah?.toFixed(2) ?? '—')} desc={"Maja e Value Area — niveli më i lartë i zonës ku është tregtuar 70% e volumit (20 ditë). Idealisht: çmimi aktual duhet të jetë NËN VAH me hapësirë për të ngjitur, ose duke e thyer VAH me volum të lartë (breakout i vërtetë). Kujdes: VAH i thyer pa volum = breakout i rremë — mos e ndjek."} >
-                      <div className="flex flex-col">
-                        <span className="text-muted-foreground">VAH</span>
-                        <span className="font-mono font-bold text-blue-400">${vp.vah?.toFixed(2)}</span>
-                      </div>
-                    </MiniPopover>
-                  </div>
-                  {/* HVN info */}
-                  <div className="flex items-center gap-3 text-[10px] mb-2">
-                    {vp.hvnBelow != null && (
-                      <MiniPopover label={"HVN poshte (Support) — $" + vp.hvnBelow.toFixed(2)} desc={"High Volume Node poshtë — zona ku është tregtuar volum të paktën 1.5x mesatarja, tani NËN çmimin aktual. MBËSHTETJE e fortë sepse investitorët e mbrojnë çmimin ku kanë blerë më shumë. Idealisht: brenda 1.2% të çmimit aktual = mbështetje e afërt. Sa më afërt, aq më i sigurt stop-loss-i dhe R:R më i mirë."} >
-                        <span className="flex items-center gap-1">
-                          <span className="text-muted-foreground">HVN↓</span>
-                          <span className="font-mono text-emerald-400">${vp.hvnBelow.toFixed(2)}</span>
-                          {vp.supportBelow && <span className="text-emerald-400 font-bold">✓ support</span>}
-                        </span>
-                      </MiniPopover>
-                    )}
-                    {vp.hvnAbove != null && (
-                      <MiniPopover label={"HVN sipër (Rezistencë) — $" + vp.hvnAbove.toFixed(2)} desc={"High Volume Node sipër — zona ku është tregtuar volum të paktën 1.5x mesatarja, tani MBI çmimin aktual. REZISTENCË e fortë sepse aty janë grumbulluar shumë blerës që duan të dalin në fitim. Idealisht: së paku 2% larg çmimit (hapësirë fitimi). Kujdes: brenda 1.2% = NO_CHASE — mos e ndjek çmimin, prit pullback ose thyerje të konfirmuar."} >
-                        <span className="flex items-center gap-1">
-                          <span className="text-muted-foreground">HVN↑</span>
-                          <span className="font-mono text-muted-foreground">${vp.hvnAbove.toFixed(2)}</span>
-                          {vp.resistanceAbove ? (
-                            <span className="text-red-400 font-bold">⚠ resist</span>
-                          ) : (
-                            <span className="text-emerald-400">pastër</span>
-                          )}
-                        </span>
-                      </MiniPopover>
-                    )}
-                  </div>
-                  {/* Location + status badges */}
-                  <div className="flex items-center gap-2 text-[10px]">
-                    {vp.vpLocation && (
-                      <MiniPopover label={"Location: " + vp.vpLocation.replace('_', ' ')} desc={"Vendndodhja e çmimit në raport me Value Area (70% volum, 20 ditë): IN VA = brenda zonës së pranuar — normale, balanced, entry më i sigurt. ABOVE VA = mbi zonë — moment i fortë por i zgjeruar, rrezik refuzimi; kërkon konfirmim volumi. BELOW VA = nën zonë — pranim i ulët, shmang long derisa kthehet në VA."} >
-                        <span className="px-1.5 py-0.5 rounded bg-muted/50 text-muted-foreground">
-                          Location: {vp.vpLocation.replace('_', ' ')}
-                        </span>
-                      </MiniPopover>
-                    )}
-                    {vp.supportBelow && !vp.resistanceAbove && (
-                      <MiniPopover label="VP_OK — Setup Ideal" desc={"Vlerësim POZITIV: ka mbështetje volumi të afërt poshtë (HVN/POC brenda 1.2%) DHE nuk ka rezistencë të afërt sipër. Konfigurimi IDEAL për hyrje long: risk-i i definuar qartë (stop afër mbështetjes) dhe hapësirë fitimi e pastër sipër. Idealisht: hyr me LIMIT ORDER në zonën e pullback."} >
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold">
-                          ✓ VP_OK
-                        </span>
-                      </MiniPopover>
-                    )}
-                    {vp.resistanceAbove && (
-                      <MiniPopover label="⚠ NO_CHASE — Mos e Ndjek Çmimin" desc={"PARALAJMËRIM: ka rezistencë volumi (HVN ose VAH) brenda 1.2% SIPËR çmimit aktual. MOS e ndjek çmimin me market order — rreziku i refuzimit është i lartë. Idealisht: (1) prit pullback te mbështetja dhe hyj me limit order, ose (2) prit thyerje të konfirmuar me volum + mbyllje ditore mbi VAH."} >
-                        <span className="px-1.5 py-0.5 rounded bg-red-500/15 text-red-400 font-bold">
-                          ⚠ NO_CHASE
-                        </span>
-                      </MiniPopover>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
-
-        {/* No results */}
-        {data.results.length === 0 && hasScanned && (
-          <Card className="border-border/50 bg-muted/5">
-            <CardContent className="py-6 text-center">
-              <Target className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
-              <p className="text-[14px] text-muted-foreground font-medium">Asnje setup i pershtatshem</p>
-              <p className="text-[13px] text-muted-foreground/60 mt-1.5 mb-4">Asnje aksion nuk kaloi te gjithe fazat e funnel-it.</p>
-              {/* Diagnostic funnel breakdown */}
-              <div className="inline-flex items-center gap-1.5 text-[12px] flex-wrap justify-center">
-                <span className="text-blue-400">{data.funnel.universe} universe</span>
-                <ArrowDown className="w-3 h-3 text-muted-foreground/30" />
-                <span className={data.funnel.passedLiquidity === 0 ? 'text-red-400 font-bold' : 'text-cyan-400'}>{data.funnel.passedLiquidity} likuiditet</span>
-                <ArrowDown className="w-3 h-3 text-muted-foreground/30" />
-                <span className={data.funnel.passedTrend === 0 ? 'text-red-400 font-bold' : 'text-emerald-400'}>{data.funnel.passedTrend} trend</span>
-                <ArrowDown className="w-3 h-3 text-muted-foreground/30" />
-                <span className={data.funnel.passedSetup === 0 ? 'text-red-400 font-bold' : 'text-violet-400'}>{data.funnel.passedSetup} setup</span>
-                <ArrowDown className="w-3 h-3 text-muted-foreground/30" />
-                <span className="text-amber-400 font-bold">{data.funnel.passedRisk} risk gate</span>
-              </div>
-              {/* Bottleneck explanation */}
-              <div className="mt-4 max-w-sm mx-auto">
-                {data.funnel.passedLiquidity === 0 && (
-                  <p className="text-[12px] text-red-400/80">Te dhenat nuk u morren mjaftueshem. Kontrollo API key.</p>
-                )}
-                {data.funnel.passedLiquidity > 0 && data.funnel.passedTrend === 0 && (
-                  <p className="text-[12px] text-amber-400/80">Asnje aksion nuk eshte ne trend rrites — tregu mund te jete i dobet ose ne rije. Regjimi: {data.regimeOk ? 'OK' : 'JO OK'}.</p>
-                )}
-                {data.funnel.passedTrend > 0 && data.funnel.passedSetup === 0 && (
-                  <p className="text-[12px] text-amber-400/80">{data.funnel.passedTrend} aksione ne trend, por asnje nuk ka pullback/breakout aktual. Pris nje pullback 2-8 ditesh.</p>
-                )}
-                {data.funnel.passedSetup > 0 && data.funnel.passedRisk === 0 && (
-                  <p className="text-[12px] text-amber-400/80">{data.funnel.passedSetup} setup-i te gjithe u refuzuan nga risk gate (R:R me i ulet se 1:2, rreziqet e larte, ose regjimi jo OK). Provo perseri me vone.</p>
-                )}
-              </div>
-              {!data.regimeOk && (
-                <p className="text-[12px] text-red-400/70 mt-3">Regjimi i tregut nuk lejon long tani (SPY/QQQ jo mbi SMA 50/200).</p>
-              )}
-            </CardContent>
-          </Card>
-        )}
-      </>)}
 
       {/* Ditar Top 10 — Trade Journal (vetëm kandidatët READY; detajet me kërkesë) */}
       <Top10JournalCard />
